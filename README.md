@@ -16,7 +16,7 @@ The experience combines psychological horror, environmental unease, and chase se
 
 The story now has a mandatory objective-based campaign before the first chase. The player must investigate the ship in sequence: routine inspection, power fluctuation, extra movement signal, camera anomaly, corrupted communications record, signal tracing, true-form reveal, and only then the pursuit. Waiting alone cannot skip objectives.
 
-The full chapter flow, objective states, fallback rules for map interactions, and acceptance checklist are documented in [docs/PROTOCOL_UNKNOWN.md](docs/PROTOCOL_UNKNOWN.md).
+The full chapter flow, objective states, fallback rules for map interactions, and acceptance checklist are documented in [docs/PROTOCOL_UNKNOWN.md](docs/PROTOCOL_UNKNOWN.md). The player is guided by the **UNKNOWN DEVICE** mission tablet, which displays the current mission, destination, progress, campaign chapters, and unlocked ship records. Its UI specification is in [docs/UNKNOWN_DEVICE_TABLET.md](docs/UNKNOWN_DEVICE_TABLET.md).
 
 ## The Imitator
 
@@ -267,6 +267,7 @@ The session continues.
 - [ ] Connect the state sequence to actual in-game entity visuals and movement.
 - [ ] Implement a brief local jumpscare and cooldown/restart loop.
 - [ ] Add original sound and visual assets.
+- [ ] Implement the UNKNOWN DEVICE tablet UI and mission guidance.
 - [ ] Add settings and test on the target Among Us/Android version.
 
 ## Build requirement\n\nThe GitHub Actions workflow expects the OnePlayer reference archive at the repository root as `OnePlayer-refs.zip`, containing `refs/runtime/*.dll` and `refs/interop/*.dll`. The workflow cannot compile until that archive is added.\n\n## Credits

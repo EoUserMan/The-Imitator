@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>TheUnknown</AssemblyName>
+    <RootNamespace>TheUnknown</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ReferenceDll Include="../refs/runtime/*.dll" />
+    <ReferenceDll Include="../refs/interop/*.dll" />
+    <Reference Include="@(ReferenceDll->'%(Filename)')">
+      <HintPath>%(ReferenceDll.Identity)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

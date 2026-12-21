@@ -18,12 +18,12 @@ internal static class ProtocolCampaign
 
     private static readonly Objective[] Objectives =
     {
-        new Objective { Title = "ROUTINE INSPECTION", Instruction = "Visit each marked inspection point and press INSPECT on the tablet.", Aliases = new[] { "Cafeteria", "Storage", "Admin" } },
-        new Objective { Title = "RESTORE THE POWER", Instruction = "Go to Electrical and inspect the power station.", Aliases = new[] { "Electrical", "Reactor", "Laboratory" } },
-        new Objective { Title = "CHECK THE EXTRA SIGNAL", Instruction = "Go to Admin and inspect the movement reading.", Aliases = new[] { "Admin", "Office", "Communications" } },
-        new Objective { Title = "REVIEW THE CAMERA FEED", Instruction = "Go to Security and inspect the camera anomaly.", Aliases = new[] { "Security", "Lookout", "Brig" } },
-        new Objective { Title = "RECOVER THE CORRUPTED RECORD", Instruction = "Go to Communications and recover the damaged record.", Aliases = new[] { "Communications", "Office", "Records" } },
-        new Objective { Title = "TRACE THE SIGNAL", Instruction = "Follow the arrow to the last known signal and inspect it.", Aliases = new[] { "Reactor", "Laboratory", "Specimens", "Storage", "Electrical" } }
+        new Objective { Title = "INSPEÇÃO DE ROTINA", Instruction = "Visite os três pontos indicados e confirme cada inspeção no dispositivo.", Aliases = new[] { "Cafeteria", "Storage", "Admin" } },
+        new Objective { Title = "RESTAURAR A ENERGIA", Instruction = "Vá até a Elétrica e inspecione o painel de energia.", Aliases = new[] { "Electrical" } },
+        new Objective { Title = "VERIFICAR O SINAL EXTRA", Instruction = "Vá até a Administração e verifique a leitura de movimento.", Aliases = new[] { "Admin" } },
+        new Objective { Title = "REVISAR AS CÂMERAS", Instruction = "Vá até a Segurança e investigue a anomalia nas câmeras.", Aliases = new[] { "Security" } },
+        new Objective { Title = "RECUPERAR O REGISTRO CORROMPIDO", Instruction = "Vá até a Comunicação e recupere o registro danificado.", Aliases = new[] { "Communications" } },
+        new Objective { Title = "RASTREAR O SINAL", Instruction = "Vá até o Reator e investigue a última origem conhecida do sinal.", Aliases = new[] { "Reactor" } }
     };
 
     private static bool _active;
@@ -44,7 +44,7 @@ internal static class ProtocolCampaign
     internal static string Alert => Time.unscaledTime < _alertUntil ? _alert : "";
     internal static string StoryText => _story;
     internal static string RecordsText => Records.Count == 0 ? "[NO RECORDS]" : string.Join("\n", Records.ToArray());
-    internal static string TargetName => _targetAvailable ? _targetName : "SEARCHING MAP";
+    internal static string TargetName => _targetAvailable ? _targetName : "DESTINO NÃO LOCALIZADO";
     internal static Vector3 TargetPosition => _targetPosition;
     internal static bool HasTarget => _targetAvailable;
     internal static int CurrentIndex => _index;
@@ -61,7 +61,7 @@ internal static class ProtocolCampaign
         _targetAvailable = false;
         Records.Clear();
         _story = "The ship is quiet. Every system reports a normal solo session. Complete the inspection points to begin.";
-        ShowAlert("PROTOCOL UNKNOWN STARTED", 4f);
+        ShowAlert("PROTOCOLO DESCONHECIDO INICIADO", 4f);
         TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Campaign started.");
         ResolveTarget(true);
     }
@@ -73,7 +73,7 @@ internal static class ProtocolCampaign
         if (!_targetAvailable && Time.unscaledTime >= _lastReminder)
         {
             _lastReminder = Time.unscaledTime + 8f;
-            ShowAlert("MAP SIGNAL UNAVAILABLE — CHECK TABLET", 3f);
+            ShowAlert("DESTINO NÃO LOCALIZADO — VERIFIQUE O DISPOSITIVO", 3f);
         }
     }
 
@@ -230,10 +230,6 @@ internal static class ProtocolCampaign
                 _targetAvailable = true;
                 return;
             }
-            int fallback = Math.Min(_inspectionPoint, available.Count - 1);
-            _targetName = available[fallback].Item1 + " (inspection fallback)";
-            _targetPosition = available[fallback].Item2;
-            _targetAvailable = true;
             return;
         }
 
@@ -249,11 +245,8 @@ internal static class ProtocolCampaign
             }
         }
 
-        // Map fallback still requires an explicit tablet inspection; it never auto-completes.
-        var fallbackRoom = available[Math.Min(_index, available.Count - 1)];
-        _targetName = fallbackRoom.Item1 + " (map fallback)";
-        _targetPosition = fallbackRoom.Item2;
-        _targetAvailable = true;
+        // Do not send the player to an unrelated room when the requested room is missing.
+        _targetAvailable = false;
     }
 
     private static IEnumerable<object> Enumerate(object value)

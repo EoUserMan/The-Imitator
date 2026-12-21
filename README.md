@@ -12,6 +12,12 @@ The entity is known in the project as **The Imitator**.
 
 The experience combines psychological horror, environmental unease, and chase sequences. Horror events are local to the host's screen; the mod must not alter other players or affect public multiplayer sessions.
 
+## Campaign progression — Protocol UNKNOWN
+
+The story now has a mandatory objective-based campaign before the first chase. The player must investigate the ship in sequence: routine inspection, power fluctuation, extra movement signal, camera anomaly, corrupted communications record, signal tracing, true-form reveal, and only then the pursuit. Waiting alone cannot skip objectives.
+
+The full chapter flow, objective states, fallback rules for map interactions, and acceptance checklist are documented in [docs/PROTOCOL_UNKNOWN.md](docs/PROTOCOL_UNKNOWN.md).
+
 ## The Imitator
 
 ### Disguise form

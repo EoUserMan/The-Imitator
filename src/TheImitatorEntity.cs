@@ -63,7 +63,8 @@ internal static class TheImitatorEntity
             case Phase.Disguise:
                 if (_entity != null)
                 {
-                    _entity.transform.position = new Vector3(_entity.transform.position.x, _entity.transform.position.y, playerPosition.z + 0.05f);
+                    _entity.transform.position = playerPosition + new Vector3(-4.2f, 2.8f, 0.05f);
+                    SyncDisguise(playerPosition);
                     if (Time.unscaledTime >= _phaseUntil)
                     {
                         _phase = Phase.Reveal;
@@ -131,21 +132,33 @@ internal static class TheImitatorEntity
         {
             if (_cameraCopy != null) UnityEngine.Object.Destroy(_cameraCopy);
             object player = GetStatic(AccessTools.TypeByName("PlayerControl"), "LocalPlayer");
-            SpriteRenderer source = FindPlayerSprite(player);
-            if (source == null || source.sprite == null) return;
-
+            Component playerComponent = player as Component;
+            if (playerComponent == null) return;
+            SpriteRenderer[] sprites = playerComponent.GetComponentsInChildren<SpriteRenderer>(true);
             _cameraCopy = new GameObject("TheUnknown_CameraDuplicate");
             _cameraCopy.transform.position = position + new Vector3(1.2f, 0.4f, 0.08f);
-            _cameraCopy.transform.localScale = source.transform.lossyScale;
-            var renderer = _cameraCopy.AddComponent<SpriteRenderer>();
-            renderer.sprite = source.sprite;
-            renderer.sharedMaterial = source.sharedMaterial;
-            renderer.color = source.color;
-            renderer.flipX = !source.flipX;
-            renderer.sortingLayerID = source.sortingLayerID;
-            renderer.sortingOrder = source.sortingOrder + 2;
+            int copied = 0;
+            foreach (SpriteRenderer source in sprites)
+            {
+                if (source == null || source.sprite == null || !source.enabled) continue;
+                GameObject part = new GameObject("CameraCopy_" + source.gameObject.name);
+                part.transform.SetParent(_cameraCopy.transform, false);
+                part.transform.localPosition = source.transform.position - playerComponent.transform.position;
+                part.transform.localScale = source.transform.lossyScale;
+                SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
+                CopySpriteState(source, renderer);
+                renderer.sortingOrder = source.sortingOrder + 2;
+                renderer.flipX = !source.flipX;
+                copied++;
+            }
+            if (copied == 0)
+            {
+                UnityEngine.Object.Destroy(_cameraCopy);
+                _cameraCopy = null;
+                return;
+            }
             _cameraCopyUntil = Time.unscaledTime + 2.7f;
-            TheUnknownPlugin.LogExternal("[THE IMITATOR] A local host-sprite duplicate appeared during the camera anomaly.");
+            TheUnknownPlugin.LogExternal("[THE IMITATOR] A local host-appearance duplicate appeared during the camera anomaly.");
         }
         catch (Exception ex)
         {

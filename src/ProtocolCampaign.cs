@@ -153,7 +153,8 @@ internal static class ProtocolCampaign
     internal static void OnJumpscare()
     {
         if (!_active) return;
-        _story = "The figure reached you, but the session did not end. It remembers your shape. The ship is still active.";
+        _story = "The Imitator reached you. The screen recovered, but the session did not end. The ship still reports one player. A new signal is already active. IT REMEMBERS YOUR SHAPE.";
+        AddRecord("IT REMEMBERS YOUR SHAPE");
         ShowAlert("IT REMEMBERS YOUR SHAPE.", 4f);
     }
 
@@ -172,13 +173,13 @@ internal static class ProtocolCampaign
     {
         switch (index)
         {
-            case 1: return "A power fluctuation appears in the ship records. The event has no registered source.";
-            case 2: return "Admin reports one active player, but the movement monitor has counted two signatures.";
-            case 3: return "A camera feed briefly shows another crewmate. Its appearance matches yours exactly.";
-            case 4: return "The communications log is damaged. Three fragments suggest the presence has copied your pattern.";
-            case 5: return "The signal is moving through the ship. Its last trace points to a place nearby.";
-            case 6: return "The copy stops pretending. Its colors distort and its familiar outline becomes something else.";
-            case 7: return "The Imitator is following you. The tablet can no longer predict where it will appear.";
+            case 1: return "The first inspection is complete. Electrical reports a power fluctuation with no source. The event appears in the ship records before it can be explained.";
+            case 2: return "Admin confirms one active player. The movement monitor records two distinct signatures. No second crewmate appears on the roster.";
+            case 3: return "Security shows a second crewmate. It matches your color and visible accessories. The recording freezes when you look closer.";
+            case 4: return "The communications record is damaged. UNREGISTERED ACTIVITY. PATTERN MATCH: IN PROGRESS. SUBJECT COPIED. The system claims the entries were written by your own profile.";
+            case 5: return "The signal moves to a final location. It follows your route but never appears on the player list. Something is waiting at the end.";
+            case 6: return "The copy stops pretending. Its accessories disappear and its body turns a corrupted Fortegreen. The name field contains only three question marks.";
+            case 7: return "The Imitator no longer hides. It is moving toward you. Every corridor seems to lead back to the same signal.";
             default: return "The ship is quiet. Your inspection begins as usual.";
         }
     }

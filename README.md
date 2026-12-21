@@ -2,7 +2,7 @@
 
 A host-only psychological-horror mod concept for Among Us, built around a solo session powered by the OnePlayer foundation.
 
-> **Current status:** design and lore scaffold. Gameplay code, OnePlayer integration, assets, audio, and Android testing are not implemented yet.
+> **Current status:** initial C# scaffold committed. The OnePlayer solo-start/end-check logic and a log-only horror phase prototype are present. The visual entity, pathfinding, disguise/reveal animation, audio, jumpscare assets, and Android testing are not implemented yet.
 
 ## Core concept
 
@@ -71,17 +71,19 @@ No one knows whether it is copying the host, learning from the host, or trying t
 
 ## Planned implementation
 
-- [ ] Inspect and integrate the actual OnePlayer source/API.
-- [ ] Set up the Android-compatible BepInEx/EriKore project structure.
-- [ ] Implement solo-session detection and lifecycle cleanup.
+- [x] Reuse the OnePlayer solo-start and solo end-check logic in the plugin scaffold.
+- [x] Add the initial BepInEx IL2CPP project and GitHub Actions workflow.
+- [x] Add solo-session detection and basic lifecycle cleanup.
+- [ ] Validate the project against the exact OnePlayer reference ZIP and current game assemblies.
 - [ ] Implement the disguised host-copy appearance.
 - [ ] Implement the distorted Fortegreen true form and `???` name.
-- [ ] Implement local stalking and chase state machine.
+- [x] Add a log-only prototype of the stalking/reveal/chase/jumpscare/cooldown state sequence.
+- [ ] Connect the state sequence to actual in-game entity visuals and movement.
 - [ ] Implement a brief local jumpscare and cooldown/restart loop.
 - [ ] Add original sound and visual assets.
 - [ ] Add settings and test on the target Among Us/Android version.
 
-## Credits
+## Build requirement\n\nThe GitHub Actions workflow expects the OnePlayer reference archive at the repository root as `OnePlayer-refs.zip`, containing `refs/runtime/*.dll` and `refs/interop/*.dll`. The workflow cannot compile until that archive is added.\n\n## Credits
 
 Project by **EoUser**.
 

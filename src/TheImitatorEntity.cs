@@ -95,8 +95,7 @@ internal static class TheImitatorEntity
                 FacePlayer(playerPosition);
                 if (Vector2.Distance(
                     new Vector2(_entity.transform.position.x, _entity.transform.position.y),
-                    new Vector2(playerPosition.x, playerPosition.y)) <= 0.82f ||
-                    false)
+                    new Vector2(playerPosition.x, playerPosition.y)) <= 0.82f)
                 {
                     StartJumpscare();
                 }

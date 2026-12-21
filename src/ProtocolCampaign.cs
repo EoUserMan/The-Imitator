@@ -1,41 +1,29 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
-// Owns mandatory story progression. The tablet is only a view/controller.
-// Objectives advance only after the player reaches the target and presses INSPECT.
+// Authoritative mandatory campaign state. Tablet UI only displays and submits inspections.
 internal static class ProtocolCampaign
 {
-    internal enum Chapter
-    {
-        RoutineInspection,
-        RestorePower,
-        CheckExtraSignal,
-        ReviewCameraFeed,
-        RecoverCorruptedRecord,
-        TraceSignal,
-        Reveal,
-        Pursuit
-    }
+    internal enum Chapter { RoutineInspection, RestorePower, CheckExtraSignal, ReviewCameraFeed, RecoverCorruptedRecord, TraceSignal, Reveal, Pursuit }
 
-    internal sealed class Objective
+    private sealed class Objective
     {
         public string Title;
         public string Instruction;
-        public string[] RoomAliases;
+        public string[] Aliases;
     }
 
     private static readonly Objective[] Objectives =
     {
-        new Objective { Title = "ROUTINE INSPECTION", Instruction = "Visit each of the three marked inspection points, then inspect it on the tablet.", RoomAliases = new[] { "Cafeteria", "Storage", "Admin" } },
-        new Objective { Title = "RESTORE THE POWER", Instruction = "Go to Electrical and inspect the power station.", RoomAliases = new[] { "Electrical", "Reactor", "Laboratory" } },
-        new Objective { Title = "CHECK THE EXTRA SIGNAL", Instruction = "Go to Admin and inspect the movement reading.", RoomAliases = new[] { "Admin", "Office", "Communications" } },
-        new Objective { Title = "REVIEW THE CAMERA FEED", Instruction = "Go to Security and inspect the camera anomaly.", RoomAliases = new[] { "Security", "Lookout", "Brig" } },
-        new Objective { Title = "RECOVER THE CORRUPTED RECORD", Instruction = "Go to Communications and recover the damaged record.", RoomAliases = new[] { "Communications", "Office", "Records" } },
-        new Objective { Title = "TRACE THE SIGNAL", Instruction = "Follow the arrow to the last known signal and inspect it.", RoomAliases = new[] { "Reactor", "Laboratory", "Specimens", "Storage", "Electrical" } }
+        new Objective { Title = "ROUTINE INSPECTION", Instruction = "Visit each marked inspection point and press INSPECT on the tablet.", Aliases = new[] { "Cafeteria", "Storage", "Admin" } },
+        new Objective { Title = "RESTORE THE POWER", Instruction = "Go to Electrical and inspect the power station.", Aliases = new[] { "Electrical", "Reactor", "Laboratory" } },
+        new Objective { Title = "CHECK THE EXTRA SIGNAL", Instruction = "Go to Admin and inspect the movement reading.", Aliases = new[] { "Admin", "Office", "Communications" } },
+        new Objective { Title = "REVIEW THE CAMERA FEED", Instruction = "Go to Security and inspect the camera anomaly.", Aliases = new[] { "Security", "Lookout", "Brig" } },
+        new Objective { Title = "RECOVER THE CORRUPTED RECORD", Instruction = "Go to Communications and recover the damaged record.", Aliases = new[] { "Communications", "Office", "Records" } },
+        new Objective { Title = "TRACE THE SIGNAL", Instruction = "Follow the arrow to the last known signal and inspect it.", Aliases = new[] { "Reactor", "Laboratory", "Specimens", "Storage", "Electrical" } }
     };
 
     private static bool _active;
@@ -46,23 +34,23 @@ internal static class ProtocolCampaign
     private static Vector3 _targetPosition;
     private static float _nextResolve;
     private static float _lastReminder;
-    private static string _alert = "SHIP SYSTEMS ONLINE";
-    private static string _story = "The ship is quiet. Your inspection begins as usual.";
     private static float _alertUntil;
+    private static string _alert = "";
+    private static string _story = "";
     private static readonly List<string> Records = new List<string>();
 
     internal static bool Active => _active;
     internal static bool IsRevealOrPursuit => _index >= (int)Chapter.Reveal;
     internal static string Alert => Time.unscaledTime < _alertUntil ? _alert : "";
+    internal static string StoryText => _story;
+    internal static string RecordsText => Records.Count == 0 ? "[NO RECORDS]" : string.Join("\n", Records.ToArray());
     internal static string TargetName => _targetAvailable ? _targetName : "SEARCHING MAP";
     internal static Vector3 TargetPosition => _targetPosition;
     internal static bool HasTarget => _targetAvailable;
     internal static int CurrentIndex => _index;
-    internal static int InspectionPoint => _inspectionPoint;
-    internal static string CurrentTitle => _index < Objectives.Length ? Objectives[_index].Title : (_index == 6 ? "THE FACE BENEATH THE DISGUISE" : "ESCAPE THE IMITATOR");
+    internal static string CurrentTitle => _index < Objectives.Length ? Objectives[_index].Title : (_index == 6 ? "THE FACE BENEATH THE DISGUISE" : "THE PURSUIT");
     internal static string CurrentInstruction => _index < Objectives.Length ? Objectives[_index].Instruction : (_index == 6 ? "The duplicate is changing. Stay alert." : "Keep moving. The Imitator is following you.");
     internal static string Progress => _index == 0 ? _inspectionPoint + "/3" : (_index < 6 ? "0/1" : (_index == 6 ? "REVEAL" : "ACTIVE"));
-    internal static string RecordsText => Records.Count == 0 ? "[NO RECORDS]" : string.Join("\n", Records.ToArray());
 
     internal static void Begin()
     {
@@ -72,9 +60,8 @@ internal static class ProtocolCampaign
         _inspectionPoint = 0;
         _targetAvailable = false;
         Records.Clear();
-        _alert = "PROTOCOL UNKNOWN STARTED";
         _story = "The ship is quiet. Every system reports a normal solo session. Complete the inspection points to begin.";
-        ShowAlert(_alert, 4f);
+        ShowAlert("PROTOCOL UNKNOWN STARTED", 4f);
         TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Campaign started.");
         ResolveTarget(true);
     }
@@ -94,15 +81,15 @@ internal static class ProtocolCampaign
     {
         if (!_active || !_targetAvailable || _index >= 6) return false;
         object player = GetStatic(AccessTools.TypeByName("PlayerControl"), "LocalPlayer");
-        object transform = Get(player, "transform");
-        object pos = Get(transform, "position");
-        if (!TryVector(pos, out Vector3 p)) return false;
+        object position = Get(Get(player, "transform"), "position");
+        if (!TryVector(position, out Vector3 p)) return false;
         return Vector2.Distance(new Vector2(p.x, p.y), new Vector2(_targetPosition.x, _targetPosition.y)) <= 2.8f;
     }
 
     internal static bool TryInspect()
     {
         if (!_active || !IsPlayerNearTarget()) return false;
+
         if (_index == 0)
         {
             _inspectionPoint++;
@@ -132,6 +119,7 @@ internal static class ProtocolCampaign
                 break;
             case 3:
                 AddRecord("VISUAL MATCH: 100%");
+                TheImitatorEntity.ShowCameraAnomaly(_targetPosition);
                 Advance("VISUAL MATCH: 100%");
                 break;
             case 4:
@@ -143,6 +131,7 @@ internal static class ProtocolCampaign
             case 5:
                 AddRecord("SIGNAL SOURCE LOCATED");
                 _index = 6;
+                _story = StoryForIndex(6);
                 _targetAvailable = false;
                 ShowAlert("UNKNOWN CREWMATE DETECTED", 4f);
                 TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Investigation complete. Starting reveal.");
@@ -157,23 +146,41 @@ internal static class ProtocolCampaign
         if (!_active || _index != 6) return;
         AddRecord("ENTITY DESIGNATION: THE IMITATOR");
         _index = 7;
+        _story = StoryForIndex(7);
         ShowAlert("ENTITY DESIGNATION: THE IMITATOR", 4f);
     }
 
     internal static void OnJumpscare()
     {
         if (!_active) return;
-        _story = "The figure reached you, but the session did not end. It remembers your shape. The ship is still active.";\n        ShowAlert("IT REMEMBERS YOUR SHAPE.", 4f);
+        _story = "The figure reached you, but the session did not end. It remembers your shape. The ship is still active.";
+        ShowAlert("IT REMEMBERS YOUR SHAPE.", 4f);
     }
 
-    private static void Advance(string record)
+    private static void Advance(string alert)
     {
         _index++;
+        _story = StoryForIndex(_index);
         _targetAvailable = false;
         _nextResolve = 0f;
-        ShowAlert(record, 3.5f);
-        TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Objective completed: " + record);
+        ShowAlert(alert, 3.5f);
+        TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Objective completed: " + alert);
         ResolveTarget(true);
+    }
+
+    private static string StoryForIndex(int index)
+    {
+        switch (index)
+        {
+            case 1: return "A power fluctuation appears in the ship records. The event has no registered source.";
+            case 2: return "Admin reports one active player, but the movement monitor has counted two signatures.";
+            case 3: return "A camera feed briefly shows another crewmate. Its appearance matches yours exactly.";
+            case 4: return "The communications log is damaged. Three fragments suggest the presence has copied your pattern.";
+            case 5: return "The signal is moving through the ship. Its last trace points to a place nearby.";
+            case 6: return "The copy stops pretending. Its colors distort and its familiar outline becomes something else.";
+            case 7: return "The Imitator is following you. The tablet can no longer predict where it will appear.";
+            default: return "The ship is quiet. Your inspection begins as usual.";
+        }
     }
 
     private static void AddRecord(string value)
@@ -207,33 +214,29 @@ internal static class ProtocolCampaign
             object area = Get(room, "roomArea") ?? Get(room, "RoomArea");
             object bounds = Get(area, "bounds") ?? Get(area, "Bounds");
             object center = Get(bounds, "center") ?? Get(bounds, "Center");
-            if (TryVector(center, out Vector3 point))
-                available.Add(Tuple.Create(name, point));
+            if (TryVector(center, out Vector3 point)) available.Add(Tuple.Create(name, point));
         }
         if (available.Count == 0) return;
 
         if (_index == 0)
         {
-            string wanted = Objectives[0].RoomAliases[Math.Min(_inspectionPoint, 2)];
+            string wanted = Objectives[0].Aliases[Math.Min(_inspectionPoint, 2)];
             foreach (var entry in available)
             {
-                if (entry.Item1.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    _targetName = entry.Item1;
-                    _targetPosition = entry.Item2;
-                    _targetAvailable = true;
-                    return;
-                }
+                if (entry.Item1.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                _targetName = entry.Item1;
+                _targetPosition = entry.Item2;
+                _targetAvailable = true;
+                return;
             }
-            // Map-specific fallback: choose an available room by inspection index.
             int fallback = Math.Min(_inspectionPoint, available.Count - 1);
-            _targetName = available[fallback].Item1;
+            _targetName = available[fallback].Item1 + " (inspection fallback)";
             _targetPosition = available[fallback].Item2;
             _targetAvailable = true;
             return;
         }
 
-        foreach (string alias in Objectives[_index].RoomAliases)
+        foreach (string alias in Objectives[_index].Aliases)
         {
             foreach (var entry in available)
             {
@@ -245,10 +248,9 @@ internal static class ProtocolCampaign
             }
         }
 
-        // Never deadlock on a map with different room names: use an existing room,
-        // clearly label the fallback in the tablet, and still require manual inspection.
+        // Map fallback still requires an explicit tablet inspection; it never auto-completes.
         var fallbackRoom = available[Math.Min(_index, available.Count - 1)];
-        _targetName = fallbackRoom.Item1 + " (fallback)";
+        _targetName = fallbackRoom.Item1 + " (map fallback)";
         _targetPosition = fallbackRoom.Item2;
         _targetAvailable = true;
     }
@@ -313,8 +315,10 @@ internal static class ProtocolCampaign
         _targetAvailable = false;
         _targetName = "";
         _alert = "";
+        _story = "";
         _alertUntil = 0f;
         _nextResolve = 0f;
+        _lastReminder = 0f;
         Records.Clear();
     }
 }

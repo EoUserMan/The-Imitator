@@ -29,19 +29,16 @@ public sealed class TheUnknownPlugin : BasePlugin
 
         int patchedLobby = PatchLobbyMinimum();
         int patchedEndChecks = PatchEndCriteriaMethods();
-        int patchedPlayerUpdate = PatchPlayerUpdate();
         int patchedHudUpdate = PatchHudUpdate();
 
         Log.LogInfo(
             $"{PluginName} {PluginVersion} loaded. " +
             $"OnePlayer patches: lobby={patchedLobby}, end-checks={patchedEndChecks}; " +
-            $"horror update hook={patchedPlayerUpdate}; tablet HUD hook={patchedHudUpdate}.");
+            $"tablet HUD hook={patchedHudUpdate}.");
 
         if (patchedEndChecks == 0)
             Log.LogWarning("No CheckEndCriteria method was patched; solo end-prevention may not work on this game version.");
 
-        if (patchedPlayerUpdate == 0)
-            Log.LogWarning("PlayerControl.FixedUpdate was not found; the horror state prototype will not tick.");
     }
 
     private int PatchLobbyMinimum()
@@ -127,26 +124,6 @@ public sealed class TheUnknownPlugin : BasePlugin
         return count;
     }
 
-    private int PatchPlayerUpdate()
-    {
-        var playerType = AccessTools.TypeByName("PlayerControl");
-        var update = playerType == null ? null : AccessTools.Method(playerType, "FixedUpdate");
-        if (update == null) return 0;
-
-        try
-        {
-            var postfix = AccessTools.Method(typeof(TheUnknownPlugin), nameof(PlayerFixedUpdatePostfix));
-            _harmony.Patch(update, postfix: new HarmonyMethod(postfix));
-            return 1;
-        }
-        catch (Exception ex)
-        {
-            Log.LogWarning($"Could not install horror update hook: {ex.GetType().Name}: {ex.Message}");
-            return 0;
-        }
-    }
-
-
     private int PatchHudUpdate()
     {
         var hudType = AccessTools.TypeByName("HudManager");
@@ -216,15 +193,6 @@ public sealed class TheUnknownPlugin : BasePlugin
             _plugin?.Log.LogWarning($"Solo end check failed open: {ex.GetType().Name}: {ex.Message}");
             return true;
         }
-    }
-
-    private static void PlayerFixedUpdatePostfix()
-    {
-        try
-        {
-            HorrorLoop.Tick(IsHostInStartedSoloMatch());
-        }
-        catch (Exception ex) { _plugin?.Log.LogWarning($"Horror loop tick failed: {ex.GetType().Name}: {ex.Message}"); }
     }
 
     private static bool IsHostInStartedSoloMatch()
@@ -297,86 +265,10 @@ public sealed class TheUnknownPlugin : BasePlugin
 
     public override bool Unload()
     {
-        HorrorLoop.Reset();
         UnknownTablet.Reset();
         _harmony?.UnpatchSelf();
         Log.LogInfo($"{PluginName} unloaded.");
         return true;
     }
 
-    // This is the first integration scaffold. It currently tracks the encounter
-    // sequence in logs; the in-game character renderer, pathfinding, audio and
-    // jumpscare assets are intentionally separate follow-up implementation steps.
-    private static class HorrorLoop
-    {
-        private enum Phase { Waiting, Disguise, Reveal, Chase, Jumpscare, Cooldown }
-        private static Phase _phase = Phase.Waiting;
-        private static DateTime _nextTransition = DateTime.MinValue;
-        private static bool _wasSolo;
-        private static int _encounter;
-
-        public static void Tick(bool soloMatch)
-        {
-            if (!soloMatch)
-            {
-                if (_wasSolo) Reset();
-                _wasSolo = false;
-                return;
-            }
-
-            if (!_wasSolo)
-            {
-                _wasSolo = true;
-                _phase = Phase.Waiting;
-                _nextTransition = DateTime.UtcNow.AddSeconds(12);
-                _plugin?.Log.LogInfo("[THE UNKNOWN] Solo session detected. The ship is quiet.");
-                return;
-            }
-
-            if (DateTime.UtcNow < _nextTransition) return;
-
-            switch (_phase)
-            {
-                case Phase.Waiting:
-                    _encounter++;
-                    _phase = Phase.Disguise;
-                    _nextTransition = DateTime.UtcNow.AddSeconds(4);
-                    _plugin?.Log.LogInfo($"[THE UNKNOWN] Encounter {_encounter}: disguised copy event queued.");
-                    break;
-                case Phase.Disguise:
-                    _phase = Phase.Reveal;
-                    _nextTransition = DateTime.UtcNow.AddSeconds(3);
-                    _plugin?.Log.LogInfo("[THE UNKNOWN] True-form reveal queued: distorted Fortegreen, name ???.");
-                    break;
-                case Phase.Reveal:
-                    _phase = Phase.Chase;
-                    _nextTransition = DateTime.UtcNow.AddSeconds(12);
-                    _plugin?.Log.LogInfo("[THE UNKNOWN] Chase phase queued.");
-                    break;
-                case Phase.Chase:
-                    _phase = Phase.Jumpscare;
-                    _nextTransition = DateTime.UtcNow.AddMilliseconds(900);
-                    _plugin?.Log.LogInfo("[THE UNKNOWN] Contact event: local jumpscare phase queued.");
-                    break;
-                case Phase.Jumpscare:
-                    _phase = Phase.Cooldown;
-                    _nextTransition = DateTime.UtcNow.AddSeconds(10);
-                    _plugin?.Log.LogInfo("[THE UNKNOWN] Jumpscare phase complete; cooldown started.");
-                    break;
-                case Phase.Cooldown:
-                    _phase = Phase.Waiting;
-                    _nextTransition = DateTime.UtcNow.AddSeconds(18);
-                    _plugin?.Log.LogInfo("[THE UNKNOWN] Cooldown complete. The next encounter is pending.");
-                    break;
-            }
-        }
-
-        public static void Reset()
-        {
-            _phase = Phase.Waiting;
-            _nextTransition = DateTime.MinValue;
-            _wasSolo = false;
-            _encounter = 0;
-        }
-    }
 }

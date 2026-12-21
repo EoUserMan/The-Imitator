@@ -5,7 +5,7 @@ using System.Reflection;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
+using Il2CppInterop.Runtime;
 using UnityEngine.UI;
 
 // Host-local mission tablet and directional guidance for Protocol UNKNOWN.
@@ -60,6 +60,7 @@ internal static class UnknownTablet
         if (_root == null) CreateUi();
         if (_root == null) return;
 
+        HandleInput();
         if (Time.unscaledTime >= _nextRefresh)
         {
             _nextRefresh = Time.unscaledTime + 0.12f;
@@ -87,9 +88,6 @@ internal static class UnknownTablet
             _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(18, -14), new Vector2(484, 122), 20, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
 
             var tabletButton = MakePanel("TabletButton", _root.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(210, 74), new Color(0.12f, 0.18f, 0.24f, 0.96f));
-            var button = tabletButton.AddComponent<Button>();
-            button.targetGraphic = tabletButton.GetComponent<Image>();
-            button.onClick.AddListener(new UnityAction(ToggleTablet));
             MakeText("TabletButtonLabel", tabletButton.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(8, -8), new Vector2(194, 58), 24, Color.white, TextAlignmentOptions.Center).text = "UNKNOWN DEVICE";
 
             _tabletPanel = MakePanel("TabletPanel", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 500), new Color(0.012f, 0.02f, 0.035f, 0.97f));
@@ -114,7 +112,7 @@ internal static class UnknownTablet
 
     private static GameObject MakePanel(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 offset, Vector2 size, Color color)
     {
-        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var go = new GameObject(name, Il2CppType.Of<RectTransform>(), Il2CppType.Of<CanvasRenderer>(), Il2CppType.Of<Image>());
         go.transform.SetParent(parent, false);
         var rect = go.GetComponent<RectTransform>();
         rect.anchorMin = anchor;
@@ -128,7 +126,7 @@ internal static class UnknownTablet
 
     private static TextMeshProUGUI MakeText(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 offset, Vector2 size, float fontSize, Color color, TextAlignmentOptions alignment)
     {
-        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
+        var go = new GameObject(name, Il2CppType.Of<RectTransform>(), Il2CppType.Of<CanvasRenderer>());
         go.transform.SetParent(parent, false);
         var rect = go.GetComponent<RectTransform>();
         rect.anchorMin = anchor;
@@ -143,6 +141,29 @@ internal static class UnknownTablet
         text.enableWordWrapping = true;
         text.raycastTarget = false;
         return text;
+    }
+
+
+    private static void HandleInput()
+    {
+        Vector2 point;
+        bool pressed = false;
+        if (Input.GetMouseButtonDown(0))
+        {
+            point = Input.mousePosition;
+            pressed = true;
+        }
+        else if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
+        {
+            point = Input.GetTouch(0).position;
+            pressed = true;
+        }
+        else return;
+
+        // Touch target for the UNKNOWN DEVICE button, positioned at the top-right.
+        bool onTabletButton = point.x >= Screen.width - 260f &&
+                              point.y >= Screen.height - 120f;
+        if (onTabletButton) ToggleTablet();
     }
 
     private static void ToggleTablet()

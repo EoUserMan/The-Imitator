@@ -8,7 +8,7 @@
 - Room lookup from the active ship's room collection, with a labeled fallback destination when map room names do not match.
 - UNKNOWN DEVICE mission HUD, touch-openable tablet, progress, chapter locks, story log, records, alerts, and screen-edge direction arrow.
 - Expanded in-game story text and diagnostic records for each investigation chapter.
-- Camera anomaly attempts to copy all enabled child SpriteRenderers from the host, including visible accessory layers when they are children of the player object.
+- Camera anomaly attempts to copy all enabled child SpriteRenderers from the host, including visible accessory layers when they are children of the player object, and shows a short local Security-feed-style alert panel.
 - Disguise encounter copies multiple visible SpriteRenderers and updates their sprites, colors, flips, sorting, and relative positions while the copy is visible.
 - Reveal removes the copied layers and keeps a single Fortegreen-tinted body sprite with a ??? name label.
 - Local chase movement checks 2D line-of-sight collisions and tests nearby directions to steer around some obstacles.
@@ -33,7 +33,7 @@ The plugin creates a configuration file under its BepInEx config folder. The fol
 - Collision probing is local obstacle avoidance, not a complete map navigation/pathfinding graph. Some map layouts may still block the entity.
 - Objectives use room-center proximity plus the tablet's explicit inspection button. Real task-console activation hooks have not been identified or validated against the target game assemblies.
 - The arrow points directly toward a room center; it does not draw a route through corridors.
-- The camera event creates a local duplicate at the target position; it is not yet integrated into the actual Security camera monitor UI.
+- The camera event creates a local duplicate at the target position and a separate feed-style alert panel; it is not yet integrated into the actual Security camera monitor UI or camera switching system.
 - The procedural audio cue is a simple original tone, not a complete sound design or voice effect.
 - Android landscape layout, touch hitboxes, BepInEx IL2CPP object creation, audio playback, collision behavior, and all gameplay timing still require testing inside the target Among Us build.
 - GitHub Actions success proves that the DLL compiles against the supplied reference archive. It does not prove runtime compatibility or that every visual behaves correctly in the game.

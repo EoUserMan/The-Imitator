@@ -47,6 +47,7 @@ internal static class ProtocolCampaign
     private static float _nextResolve;
     private static float _lastReminder;
     private static string _alert = "SHIP SYSTEMS ONLINE";
+    private static string _story = "The ship is quiet. Your inspection begins as usual.";
     private static float _alertUntil;
     private static readonly List<string> Records = new List<string>();
 
@@ -72,6 +73,7 @@ internal static class ProtocolCampaign
         _targetAvailable = false;
         Records.Clear();
         _alert = "PROTOCOL UNKNOWN STARTED";
+        _story = "The ship is quiet. Every system reports a normal solo session. Complete the inspection points to begin.";
         ShowAlert(_alert, 4f);
         TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Campaign started.");
         ResolveTarget(true);
@@ -161,7 +163,7 @@ internal static class ProtocolCampaign
     internal static void OnJumpscare()
     {
         if (!_active) return;
-        ShowAlert("IT REMEMBERS YOUR SHAPE.", 4f);
+        _story = "The figure reached you, but the session did not end. It remembers your shape. The ship is still active.";\n        ShowAlert("IT REMEMBERS YOUR SHAPE.", 4f);
     }
 
     private static void Advance(string record)

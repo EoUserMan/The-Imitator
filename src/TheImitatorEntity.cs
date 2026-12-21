@@ -31,9 +31,9 @@ internal static class TheImitatorEntity
 
     internal static void Tick(bool soloMatch)
     {
-        if (!soloMatch || !ProtocolCampaign.Active || !ProtocolCampaign.IsRevealOrPursuit)
+        if (!soloMatch || !ProtocolCampaign.Active)
         {
-            if (_enabled || _phase != Phase.Inactive) Reset();
+            Reset();
             return;
         }
 
@@ -42,7 +42,8 @@ internal static class TheImitatorEntity
             UnityEngine.Object.Destroy(_cameraCopy);
             _cameraCopy = null;
         }
-        if (!_enabled) return;
+
+        if (!ProtocolCampaign.IsRevealOrPursuit || !_enabled) return;
         if (_phase == Phase.Inactive) SpawnDisguise();
 
         object player = GetStatic(AccessTools.TypeByName("PlayerControl"), "LocalPlayer");

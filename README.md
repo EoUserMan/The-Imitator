@@ -273,7 +273,7 @@ The session continues.
 
 ## Latest build
 
-<badge>Build successful</badge>
+**Build successful**
 
 The current plugin DLL compiled successfully with GitHub Actions on the implementation commit. Open the [successful build run](https://github.com/EoUserMan/The-Imitator/actions/runs/50860257950), expand **Artifacts**, and download **TheUnknown-DLL**. This is a BepInEx plugin DLL, not an APK. Android in-game testing is still required.
 

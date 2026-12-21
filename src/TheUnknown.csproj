@@ -12,9 +12,8 @@
   <ItemGroup>
     <ReferenceDll Include="../refs/runtime/*.dll" />
     <ReferenceDll Include="../refs/interop/*.dll" />
-    <Reference Include="@(ReferenceDll->'%(Filename)')">
-      <HintPath>%(ReferenceDll.Identity)</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <!-- Use the actual extracted DLL paths as references. The previous
+         filename transform dropped the usable HintPath during resolution. -->
+    <Reference Include="@(ReferenceDll)" Private="false" />
   </ItemGroup>
 </Project>

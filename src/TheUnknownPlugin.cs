@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 
@@ -16,6 +17,17 @@ public sealed class TheUnknownPlugin : BasePlugin
     private Harmony _harmony;
     private static TheUnknownPlugin _plugin;
     private static bool _loggedSoloSuppression;
+    private static ConfigEntry<bool> _enableJumpscare;
+    private static ConfigEntry<bool> _enableAudio;
+    private static ConfigEntry<float> _chaseSpeed;
+    private static ConfigEntry<float> _scareDuration;
+    private static ConfigEntry<float> _visualIntensity;
+
+    internal static bool EnableJumpscare => _enableJumpscare == null || _enableJumpscare.Value;
+    internal static bool EnableAudio => _enableAudio == null || _enableAudio.Value;
+    internal static float ChaseSpeed => _chaseSpeed == null ? 2.35f : _chaseSpeed.Value;
+    internal static float ScareDuration => _scareDuration == null ? 1.15f : _scareDuration.Value;
+    internal static float VisualIntensity => _visualIntensity == null ? 0.32f : _visualIntensity.Value;
 
     internal static void LogExternal(string message)
     {
@@ -26,6 +38,11 @@ public sealed class TheUnknownPlugin : BasePlugin
     {
         _plugin = this;
         _harmony = new Harmony(PluginGuid);
+        _enableJumpscare = Config.Bind("Horror", "EnableJumpscare", true, "Show the local jumpscare overlay when The Imitator reaches the host.");
+        _enableAudio = Config.Bind("Horror", "EnableAudio", true, "Play the original low-volume local horror cue.");
+        _chaseSpeed = Config.Bind("Horror", "ChaseSpeed", 2.35f, "Local entity movement speed. Recommended range: 1.0 to 4.0.");
+        _scareDuration = Config.Bind("Horror", "ScareDuration", 1.15f, "Jumpscare overlay duration in seconds.");
+        _visualIntensity = Config.Bind("Horror", "VisualIntensity", 0.32f, "Jumpscare tint opacity. Lower values are less intense.");
 
         int patchedLobby = PatchLobbyMinimum();
         int patchedEndChecks = PatchEndCriteriaMethods();

@@ -166,7 +166,7 @@ internal static class UnknownTablet
                      "MISSION: " + title + "\n" +
                      instruction + "\n" +
                      "DESTINATION: " + destination + "   " + progress +
-                     (ProtocolCampaign.Alert.Length > 0 ? "\\nALERT: " + ProtocolCampaign.Alert : "");
+                     (ProtocolCampaign.Alert.Length > 0 ? "\nALERT: " + ProtocolCampaign.Alert : "");
         if (_missionHud != null) _missionHud.text = hud;
 
         if (_tabletText != null)

@@ -83,8 +83,8 @@ internal static class UnknownTablet
             _root.AddComponent<GraphicRaycaster>();
             _rootRect = _root.GetComponent<RectTransform>();
 
-            var hudPanel = MakePanel("MissionHUD", _root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(500, 126), new Color(0.025f, 0.035f, 0.055f, 0.88f));
-            _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(18, -14), new Vector2(464, 98), 25, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
+            var hudPanel = MakePanel("MissionHUD", _root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(520, 150), new Color(0.025f, 0.035f, 0.055f, 0.88f));
+            _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(18, -14), new Vector2(484, 122), 20, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
 
             var tabletButton = MakePanel("TabletButton", _root.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(210, 74), new Color(0.12f, 0.18f, 0.24f, 0.96f));
             var button = tabletButton.AddComponent<Button>();
@@ -93,7 +93,7 @@ internal static class UnknownTablet
             MakeText("TabletButtonLabel", tabletButton.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(8, -8), new Vector2(194, 58), 24, Color.white, TextAlignmentOptions.Center).text = "UNKNOWN DEVICE";
 
             _tabletPanel = MakePanel("TabletPanel", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 500), new Color(0.012f, 0.02f, 0.035f, 0.97f));
-            _tabletText = MakeText("TabletContent", _tabletPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(28, -28), new Vector2(704, 444), 28, new Color(0.82f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
+            _tabletText = MakeText("TabletContent", _tabletPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(28, -28), new Vector2(704, 444), 19, new Color(0.82f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
             _tabletText.text = "UNKNOWN DEVICE\n\nSCANNING SHIP SYSTEMS...";
             _tabletPanel.SetActive(false);
 
@@ -219,22 +219,22 @@ internal static class UnknownTablet
         object rooms = GetMember(ship, "AllRooms");
         if (rooms == null) return false;
 
+        int preferredAlias = mission.Title == "ROUTINE INSPECTION" ? _inspectionIndex : 0;
+        if (preferredAlias >= mission.RoomAliases.Length) return false;
+        string wanted = mission.RoomAliases[preferredAlias];
         foreach (object room in Enumerate(rooms))
         {
             if (room == null) continue;
             object id = GetMember(room, "RoomId");
             string name = id == null ? room.GetType().Name : id.ToString();
-            for (int i = 0; i < mission.RoomAliases.Length; i++)
+            if (name.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            object area = GetMember(room, "roomArea") ?? GetMember(room, "RoomArea");
+            object bounds = GetMember(area, "bounds") ?? GetMember(area, "Bounds");
+            object center = GetMember(bounds, "center") ?? GetMember(bounds, "Center");
+            if (TryVector3(center, out position))
             {
-                if (name.IndexOf(mission.RoomAliases[i], StringComparison.OrdinalIgnoreCase) < 0) continue;
-                object area = GetMember(room, "roomArea") ?? GetMember(room, "RoomArea");
-                object bounds = GetMember(area, "bounds") ?? GetMember(area, "Bounds");
-                object center = GetMember(bounds, "center") ?? GetMember(bounds, "Center");
-                if (TryVector3(center, out position))
-                {
-                    roomName = name;
-                    return true;
-                }
+                roomName = name;
+                return true;
             }
         }
         return false;

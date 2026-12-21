@@ -1,0 +1,41 @@
+name: Build The Unknown
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "src/**"
+      - ".github/workflows/build.yml"
+      - "OnePlayer-refs.zip"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check and extract game references
+        shell: bash
+        run: |
+          if [ ! -f OnePlayer-refs.zip ]; then
+            echo "::error::Missing OnePlayer-refs.zip at the repository root. Add the reference ZIP used by the OnePlayer project, then rerun this workflow."
+            exit 1
+          fi
+          unzip -o OnePlayer-refs.zip -d .
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build src/TheUnknown.csproj --configuration Release --verbosity minimal
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheUnknown-DLL
+          path: src/bin/Release/net6.0/TheUnknown.dll
+          if-no-files-found: error

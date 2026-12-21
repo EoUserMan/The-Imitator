@@ -2,7 +2,7 @@
 
 A host-only psychological-horror mod concept for Among Us, built around a solo session powered by the OnePlayer foundation.
 
-> **Current status:** initial C# scaffold committed. The OnePlayer solo-start/end-check logic and a log-only horror phase prototype are present. The visual entity, pathfinding, disguise/reveal animation, audio, jumpscare assets, and Android testing are not implemented yet.
+> **Current status:** initial C# scaffold and an early host-local UNKNOWN DEVICE tablet prototype are committed. The tablet code includes an on-screen mission card, a touch-openable panel, a campaign/records view, room-target lookup, and a directional screen-edge arrow when map coordinates are available. The tablet and navigation have not yet passed a successful build or in-game test. The visual entity, pathfinding, disguise/reveal animation, audio, and jumpscare assets are not implemented yet.
 
 ## Core concept
 
@@ -267,7 +267,8 @@ The session continues.
 - [ ] Connect the state sequence to actual in-game entity visuals and movement.
 - [ ] Implement a brief local jumpscare and cooldown/restart loop.
 - [ ] Add original sound and visual assets.
-- [ ] Implement the UNKNOWN DEVICE tablet UI and mission guidance.
+- [x] Add the first UNKNOWN DEVICE tablet UI, mission HUD, and map-room direction arrow prototype.
+- [ ] Validate tablet rendering, touch input, room lookup, and navigation in the target Android game build.
 - [ ] Add settings and test on the target Among Us/Android version.
 
 ## Build requirement\n\nThe GitHub Actions workflow expects the OnePlayer reference archive at the repository root as `OnePlayer-refs.zip`, containing `refs/runtime/*.dll` and `refs/interop/*.dll`. The workflow cannot compile until that archive is added.\n\n## Credits

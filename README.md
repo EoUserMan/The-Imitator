@@ -273,9 +273,9 @@ The session continues.
 
 ## Latest build
 
-**Build successful**
+**Build successful — latest campaign/entity prototype**
 
-The current plugin DLL compiled successfully with GitHub Actions on the implementation commit. Open the [successful build run](https://github.com/EoUserMan/The-Imitator/actions/runs/50860257950), expand **Artifacts**, and download **TheUnknown-DLL**. This is a BepInEx plugin DLL, not an APK. Android in-game testing is still required.
+The current plugin DLL compiled successfully with GitHub Actions on the implementation commit. Open the [successful build run](https://github.com/EoUserMan/The-Imitator/actions/runs/50861649766), expand **Artifacts**, and download **TheUnknown-DLL**. This is a BepInEx plugin DLL, not an APK. Android in-game testing is still required.
 
 ## Build requirement\n\nThe GitHub Actions workflow expects the OnePlayer reference archive at the repository root as `OnePlayer-refs.zip`, containing `refs/runtime/*.dll` and `refs/interop/*.dll`. The workflow cannot compile until that archive is added.\n\n## Credits
 

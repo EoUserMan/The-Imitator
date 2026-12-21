@@ -59,14 +59,14 @@ internal static class UnknownTablet
             _root.AddComponent<GraphicRaycaster>();
             _rootRect = _root.GetComponent<RectTransform>();
 
-            var hudPanel = MakePanel("MissionHUD", _root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -20), new Vector2(560, 170), new Color(0.025f, 0.035f, 0.055f, 0.9f));
-            _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(16, -12), new Vector2(528, 146), 34, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
+            var hudPanel = MakePanel("MissionHUD", _root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -20), new Vector2(440, 112), new Color(0.025f, 0.035f, 0.055f, 0.9f));
+            _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(16, -12), new Vector2(412, 92), 23, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
 
-            var tabletButton = MakePanel("TabletButton", _root.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-20, -20), new Vector2(220, 76), new Color(0.12f, 0.18f, 0.24f, 0.97f));
-            MakeText("TabletButtonLabel", tabletButton.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(8, -8), new Vector2(204, 60), 32, Color.white, TextAlignmentOptions.Center).text = "UNKNOWN DEVICE";
+            var tabletButton = MakePanel("TabletButton", _root.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -18), new Vector2(190, 64), new Color(0.12f, 0.18f, 0.24f, 0.97f));
+            MakeText("TabletButtonLabel", tabletButton.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(8, -8), new Vector2(174, 48), 24, Color.white, TextAlignmentOptions.Center).text = "▣  TABLET";
 
-            _tabletPanel = MakePanel("TabletPanel", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 900), new Color(0.012f, 0.02f, 0.035f, 0.98f));
-            _tabletText = MakeText("TabletContent", _tabletPanel.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(820, 760), 24, new Color(0.82f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
+            _tabletPanel = MakePanel("TabletPanel", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 900), new Color(0.012f, 0.02f, 0.035f, 0.98f));
+            _tabletText = MakeText("TabletContent", _tabletPanel.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(900, 760), 22, new Color(0.82f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
 
             var inspectPanel = MakePanel("InspectButton", _tabletPanel.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(340, 64), new Color(0.48f, 0.12f, 0.12f, 0.98f));
             _inspectText = MakeText("InspectButtonText", inspectPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(320, 52), 34, Color.white, TextAlignmentOptions.Center);
@@ -144,11 +144,11 @@ internal static class UnknownTablet
         if (ProtocolCampaign.IsPlayerNearTarget())
         {
             if (!ProtocolCampaign.TryInspect())
-                ProtocolCampaign.ShowAlert("INSPECTION NOT ACCEPTED", 2f);
+                ProtocolCampaign.ShowAlert("INSPEÇÃO NÃO ACEITA", 2f);
         }
         else
         {
-            ProtocolCampaign.ShowAlert("MOVE CLOSER TO THE MARKED LOCATION", 2.5f);
+            ProtocolCampaign.ShowAlert("VÁ ATÉ O LOCAL INDICADO", 2.5f);
         }
         _nextRefresh = 0f;
     }
@@ -165,7 +165,7 @@ internal static class UnknownTablet
         string hud = "UNKNOWN DEVICE  /  PROTOCOL UNKNOWN\n" +
                      "MISSION: " + title + "\n" +
                      instruction + "\n" +
-                     "DESTINATION: " + destination + "   " + progress +
+                     "DESTINO: " + destination + "   " + progress +
                      (ProtocolCampaign.Alert.Length > 0 ? "\nALERT: " + ProtocolCampaign.Alert : "");
         if (_missionHud != null) _missionHud.text = hud;
 
@@ -177,16 +177,16 @@ internal static class UnknownTablet
                 "CURRENT MISSION\n" + title + "\n\n" +
                 instruction + "\n\n" +
                 "DESTINATION: " + destination + "\n" +
-                "PROGRESS: " + progress + "\n" +
+                "PROGRESSO: " + progress + "\n" +
                 (near ? "STATUS: TARGET IN RANGE — INSPECT AVAILABLE\n\n" : "STATUS: FOLLOW THE DIRECTION ARROW\n\n") +
                 "CAMPAIGN\n" + BuildCampaignList(index) + "\n\n" +
                 "STORY LOG\n" + ProtocolCampaign.StoryText + "\n\n" +
                 "SHIP RECORDS\n" + ProtocolCampaign.RecordsText + "\n\n" +
-                (ProtocolCampaign.Alert.Length > 0 ? "ALERT: " + ProtocolCampaign.Alert : "SYSTEM: ONLINE");
+                (ProtocolCampaign.Alert.Length > 0 ? "ALERT: " + ProtocolCampaign.Alert : "SISTEMA: ONLINE");
         }
 
         if (_inspectText != null)
-            _inspectText.text = index >= 7 ? "KEEP MOVING" : (index == 6 ? "REVEAL IN PROGRESS" : (near ? "INSPECT TARGET" : "MOVE CLOSER"));
+            _inspectText.text = index >= 7 ? "CONTINUE EM MOVIMENTO" : (index == 6 ? "REVELAÇÃO EM ANDAMENTO" : (near ? "CONFIRMAR INSPEÇÃO" : "CHEGUE AO DESTINO"));
 
         bool hasTarget = ProtocolCampaign.HasTarget && index < 6;
         UpdateArrow(hasTarget, ProtocolCampaign.TargetPosition);
@@ -227,17 +227,30 @@ internal static class UnknownTablet
             return;
         }
 
+        object player = AccessTools.Property(AccessTools.TypeByName("PlayerControl"), "LocalPlayer")?.GetValue(null);
+        var playerComponent = player as Component;
+        if (playerComponent == null) { _arrowPanel.SetActive(false); return; }
+        Vector3 playerScreen = Camera.main.WorldToScreenPoint(playerComponent.transform.position);
         Vector3 screen = Camera.main.WorldToScreenPoint(worldTarget);
-        if (screen.z < 0f)
-        {
-            screen.x = Screen.width - screen.x;
-            screen.y = Screen.height - screen.y;
-        }
-        Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        Vector2 direction = new Vector2(screen.x, screen.y) - center;
+        bool behind = screen.z <= 0f;
+        if (behind) { screen.x = Screen.width - screen.x; screen.y = Screen.height - screen.y; }
+        Vector2 direction = new Vector2(screen.x - playerScreen.x, screen.y - playerScreen.y);
+        if (behind) direction = -direction;
         if (direction.sqrMagnitude < 0.01f) direction = Vector2.up;
         direction.Normalize();
-        Vector2 edge = center + direction * Mathf.Min(Screen.width, Screen.height) * 0.34f;
+        const float margin = 90f;
+        bool targetOnScreen = !behind && screen.x > margin && screen.x < Screen.width - margin && screen.y > margin && screen.y < Screen.height - margin;
+        Vector2 edge;
+        if (targetOnScreen) { edge = new Vector2(screen.x, screen.y); _arrowText.text = "⌖"; }
+        else {
+            float tx = direction.x > 0f ? (Screen.width - margin - playerScreen.x) / direction.x : direction.x < 0f ? (margin - playerScreen.x) / direction.x : float.MaxValue;
+            float ty = direction.y > 0f ? (Screen.height - margin - playerScreen.y) / direction.y : direction.y < 0f ? (margin - playerScreen.y) / direction.y : float.MaxValue;
+            float distance = Mathf.Max(0f, Mathf.Min(Mathf.Abs(tx), Mathf.Abs(ty)));
+            edge = new Vector2(playerScreen.x, playerScreen.y) + direction * distance;
+            edge.x = Mathf.Clamp(edge.x, margin, Screen.width - margin);
+            edge.y = Mathf.Clamp(edge.y, margin, Screen.height - margin);
+            _arrowText.text = "▲";
+        }
 
         Vector2 local;
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_rootRect, edge, null, out local))

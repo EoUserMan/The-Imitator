@@ -93,7 +93,7 @@ internal static class ProtocolCampaign
         if (_index == 0)
         {
             _inspectionPoint++;
-            ShowAlert("INSPECTION POINT " + _inspectionPoint + "/3 VERIFIED", 2.5f);
+            ShowAlert("PONTO DE MISSÃO " + _inspectionPoint + "/3 CONFIRMADO", 2.5f);
             if (_inspectionPoint < 3)
             {
                 _targetAvailable = false;
@@ -101,7 +101,7 @@ internal static class ProtocolCampaign
                 ResolveTarget(true);
                 return true;
             }
-            AddRecord("INSPECTION COMPLETE");
+            AddRecord("INSPEÇÃO CONCLUÍDA");
             Advance("INSPECTION COMPLETE");
             return true;
         }
@@ -109,31 +109,31 @@ internal static class ProtocolCampaign
         switch (_index)
         {
             case 1:
-                AddRecord("POWER EVENT: SOURCE UNKNOWN");
+                AddRecord("EVENTO DE ENERGIA: ORIGEM DESCONHECIDA");
                 Advance("POWER EVENT: SOURCE UNKNOWN");
                 break;
             case 2:
-                AddRecord("PLAYER COUNT: 1");
-                AddRecord("MOVEMENT SIGNATURES: 2");
+                AddRecord("JOGADORES DETECTADOS: 1");
+                AddRecord("ASSINATURAS DE MOVIMENTO: 2");
                 Advance("MOVEMENT SIGNATURES: 2");
                 break;
             case 3:
-                AddRecord("VISUAL MATCH: 100%");
+                AddRecord("CORRESPONDÊNCIA VISUAL: 100%");
                 TheImitatorEntity.ShowCameraAnomaly(_targetPosition);
                 Advance("VISUAL MATCH: 100%");
                 break;
             case 4:
-                AddRecord("UNREGISTERED ACTIVITY");
-                AddRecord("PATTERN MATCH: IN PROGRESS");
-                AddRecord("SUBJECT COPIED");
+                AddRecord("ATIVIDADE NÃO REGISTRADA");
+                AddRecord("PADRÃO EM ANÁLISE");
+                AddRecord("ALVO COPIADO");
                 Advance("SUBJECT COPIED");
                 break;
             case 5:
-                AddRecord("SIGNAL SOURCE LOCATED");
+                AddRecord("ORIGEM DO SINAL LOCALIZADA");
                 _index = 6;
                 _story = StoryForIndex(6);
                 _targetAvailable = false;
-                ShowAlert("UNKNOWN CREWMATE DETECTED", 4f);
+                ShowAlert("TRIPULANTE DESCONHECIDO DETECTADO", 4f);
                 TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Investigation complete. Starting reveal.");
                 TheImitatorEntity.BeginEncounter();
                 break;
@@ -144,7 +144,7 @@ internal static class ProtocolCampaign
     internal static void OnRevealComplete()
     {
         if (!_active || _index != 6) return;
-        AddRecord("ENTITY DESIGNATION: THE IMITATOR");
+        AddRecord("IDENTIFICAÇÃO: THE IMITATOR");
         _index = 7;
         _story = StoryForIndex(7);
         ShowAlert("ENTITY DESIGNATION: THE IMITATOR", 4f);
@@ -155,7 +155,7 @@ internal static class ProtocolCampaign
         if (!_active) return;
         _story = "The Imitator reached you. The screen recovered, but the session did not end. The ship still reports one player. A new signal is already active. IT REMEMBERS YOUR SHAPE.";
         AddRecord("IT REMEMBERS YOUR SHAPE");
-        ShowAlert("IT REMEMBERS YOUR SHAPE.", 4f);
+        ShowAlert("ELE LEMBRA A SUA FORMA.", 4f);
     }
 
     private static void Advance(string alert)
@@ -206,47 +206,84 @@ internal static class ProtocolCampaign
         object rooms = Get(ship, "AllRooms");
         if (rooms == null) return;
 
-        var available = new List<Tuple<string, Vector3>>();
+        var targetRooms = new List<Tuple<string, Bounds>>();
         foreach (object room in Enumerate(rooms))
         {
             if (room == null) continue;
             object roomId = Get(room, "RoomId");
             string name = roomId == null ? room.GetType().Name : roomId.ToString();
             object area = Get(room, "roomArea") ?? Get(room, "RoomArea");
-            object bounds = Get(area, "bounds") ?? Get(area, "Bounds");
-            object center = Get(bounds, "center") ?? Get(bounds, "Center");
-            if (TryVector(center, out Vector3 point)) available.Add(Tuple.Create(name, point));
+            object boundsValue = Get(area, "bounds") ?? Get(area, "Bounds");
+            object centerValue = Get(boundsValue, "center") ?? Get(boundsValue, "Center");
+            object sizeValue = Get(boundsValue, "size") ?? Get(boundsValue, "Size");
+            if (!TryVector(centerValue, out Vector3 center) || !TryVector(sizeValue, out Vector3 size)) continue;
+            targetRooms.Add(Tuple.Create(name, new Bounds(center, size)));
         }
-        if (available.Count == 0) return;
+        if (targetRooms.Count == 0) return;
 
-        if (_index == 0)
+        string[] aliases = _index == 0
+            ? new[] { Objectives[0].Aliases[Math.Min(_inspectionPoint, 2)] }
+            : Objectives[_index].Aliases;
+        Tuple<string, Bounds> selectedRoom = null;
+        foreach (string alias in aliases)
         {
-            string wanted = Objectives[0].Aliases[Math.Min(_inspectionPoint, 2)];
-            foreach (var entry in available)
-            {
-                if (entry.Item1.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                _targetName = entry.Item1;
-                _targetPosition = entry.Item2;
-                _targetAvailable = true;
-                return;
-            }
-            return;
+            selectedRoom = targetRooms.Find(room => room.Item1.IndexOf(alias, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (selectedRoom != null) break;
         }
+        if (selectedRoom == null) return;
 
-        foreach (string alias in Objectives[_index].Aliases)
+        // Aim at a real in-room Console component, not at the map or room center.
+        // If no usable console exists in the requested room, keep navigation unavailable.
+        try
         {
-            foreach (var entry in available)
+            var behaviours = UnityEngine.Object.FindObjectsOfType<MonoBehaviour>();
+            float bestDistance = float.MaxValue;
+            Vector3 bestPosition = Vector3.zero;
+            foreach (var behaviour in behaviours)
             {
-                if (entry.Item1.IndexOf(alias, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                _targetName = entry.Item1;
-                _targetPosition = entry.Item2;
+                if (behaviour == null) continue;
+                string typeName = behaviour.GetType().Name;
+                if (typeName.IndexOf("Console", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Vector3 consolePosition = behaviour.transform.position;
+                if (!selectedRoom.Item2.Contains(consolePosition)) continue;
+
+                float distance = 0f;
+                object usableDistance = Get(behaviour, "UsableDistance");
+                if (usableDistance != null)
+                {
+                    try { distance = Convert.ToSingle(usableDistance); } catch { distance = 0f; }
+                }
+
+                object taskTypes = Get(behaviour, "TaskTypes") ?? Get(behaviour, "ValidTasks");
+                bool hasTaskMetadata = taskTypes != null;
+                if (!hasTaskMetadata && distance <= 0f) continue;
+
+                object player = GetStatic(AccessTools.TypeByName("PlayerControl"), "LocalPlayer");
+                object playerPosition = Get(Get(player, "transform"), "position");
+                if (TryVector(playerPosition, out Vector3 playerPoint))
+                    distance = Vector2.Distance(playerPoint, consolePosition);
+                else
+                    distance = Vector2.Distance(selectedRoom.Item2.center, consolePosition);
+
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestPosition = consolePosition;
+                }
+            }
+
+            if (bestDistance < float.MaxValue)
+            {
+                _targetName = selectedRoom.Item1 + " — PONTO DE INTERAÇÃO";
+                _targetPosition = bestPosition;
                 _targetAvailable = true;
-                return;
             }
         }
-
-        // Do not send the player to an unrelated room when the requested room is missing.
-        _targetAvailable = false;
+        catch (Exception ex)
+        {
+            TheUnknownPlugin.LogExternal("[PROTOCOL UNKNOWN] Console waypoint lookup failed: " + ex.GetType().Name);
+            _targetAvailable = false;
+        }
     }
 
     private static IEnumerable<object> Enumerate(object value)

@@ -117,6 +117,34 @@ internal static class TheImitatorEntity
         }
     }
 
+    internal static void ShowCameraAnomaly(Vector3 position)
+    {
+        try
+        {
+            if (_cameraCopy != null) UnityEngine.Object.Destroy(_cameraCopy);
+            object player = GetStatic(AccessTools.TypeByName("PlayerControl"), "LocalPlayer");
+            SpriteRenderer source = FindPlayerSprite(player);
+            if (source == null || source.sprite == null) return;
+
+            _cameraCopy = new GameObject("TheUnknown_CameraDuplicate");
+            _cameraCopy.transform.position = position + new Vector3(1.2f, 0.4f, 0.08f);
+            _cameraCopy.transform.localScale = source.transform.lossyScale;
+            var renderer = _cameraCopy.AddComponent<SpriteRenderer>();
+            renderer.sprite = source.sprite;
+            renderer.sharedMaterial = source.sharedMaterial;
+            renderer.color = source.color;
+            renderer.flipX = !source.flipX;
+            renderer.sortingLayerID = source.sortingLayerID;
+            renderer.sortingOrder = source.sortingOrder + 2;
+            _cameraCopyUntil = Time.unscaledTime + 2.7f;
+            TheUnknownPlugin.LogExternal("[THE IMITATOR] A local host-sprite duplicate appeared during the camera anomaly.");
+        }
+        catch (Exception ex)
+        {
+            TheUnknownPlugin.LogExternal("[THE IMITATOR] Camera anomaly visual unavailable: " + ex.GetType().Name);
+        }
+    }
+
     private static void SpawnDisguise()
     {
         DestroyEntity();

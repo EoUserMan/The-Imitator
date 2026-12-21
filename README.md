@@ -1,7 +1,9 @@
 # AMONG US: THE UNKNOWN
 
-A host-only psychological-horror mod concept for Among Us, built around a solo session powered by the OnePlayer foundation.
+A host-only psychological-horror mod for Among Us, scoped to solo sessions on The Skeld and built around the OnePlayer foundation.
 
+> **Map scope:** The mod is designed to activate only on **The Skeld**. On other maps, the solo campaign, tablet, and Imitator encounter remain inactive.
+>
 > **Current status:** the mandatory Protocol UNKNOWN campaign, touch-driven UNKNOWN DEVICE tablet, room guidance, local duplicate-sprite event, and an initial local Imitator disguise/reveal/chase/jumpscare loop are implemented as prototypes. GitHub Actions successfully compiles the plugin DLL. The project has **not** yet been tested inside Among Us on Android; full cosmetics, map-aware pathfinding, real console hooks, custom audio, and final scare assets remain unfinished. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## Core concept

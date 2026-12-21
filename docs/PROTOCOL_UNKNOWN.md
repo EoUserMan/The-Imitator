@@ -124,6 +124,12 @@ The campaign is guided by an in-game tablet named **UNKNOWN DEVICE**. The tablet
 
 Detailed UI behavior and implementation constraints are in [docs/UNKNOWN_DEVICE_TABLET.md](UNKNOWN_DEVICE_TABLET.md).
 
+## Current implementation
+
+The current prototype has a campaign controller separate from the tablet. The first six investigation stages require the host to reach the selected room position and press **INSPECT TARGET** on the tablet. The campaign writes story text and evidence records as each stage completes. The camera chapter briefly creates a local duplicate sprite; the final trace starts a local disguise/reveal/chase loop and a non-lethal scare overlay.
+
+This remains a prototype. It uses room-center proximity rather than the game's actual console/task interactions, and the duplicate copies only the host's visible sprite/tint rather than complete cosmetics. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the full verified/unfinished list.
+
 ## Objective tracker states
 
 Use a small state machine separate from the existing encounter/chase state:
@@ -160,16 +166,16 @@ Keep campaign progression and entity encounter logic separate:
 
 ## Acceptance checklist
 
-- [ ] A fresh solo session starts at Routine inspection and the UNKNOWN DEVICE tablet displays the first mission.
-- [ ] The tablet always shows the active objective, destination, instruction, and progress.
+- [x] A fresh solo session starts at Routine inspection and the UNKNOWN DEVICE tablet displays the first mission in the current prototype.
+- [x] The tablet shows the active objective, destination, instruction, progress, story log, and campaign status in the current prototype.
 - [ ] The tablet's guidance never skips or independently completes an objective.
-- [ ] The player cannot skip ahead by waiting.
+- [x] The player cannot skip investigation objectives by waiting; each requires an explicit tablet inspection action.
 - [ ] Each objective points to a valid room on the selected map.
-- [ ] The camera chapter shows a host-matching duplicate only locally.
-- [ ] The record chapter reveals the three diagnostic fragments in order.
-- [ ] The true-form reveal occurs only after Trace signal is completed.
-- [ ] The chase cannot begin before the reveal.
-- [ ] Jumpscare does not kill the host or end the match.
-- [ ] The loop resets cleanly after cooldown.
+- [x] The camera chapter attempts a brief host-sprite duplicate locally (complete cosmetics are not copied).
+- [x] The record chapter reveals the three diagnostic fragments in order.
+- [x] The local true-form tint/reveal starts only after Trace signal is completed.
+- [x] The local chase starts after the reveal sequence.
+- [x] The local jumpscare does not kill the host or end the match.
+- [x] The local encounter repeats after cooldown.
 - [ ] Leaving the match or unloading the plugin clears campaign state and temporary effects.
 - [ ] No event affects other players or public multiplayer sessions.

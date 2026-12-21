@@ -17,6 +17,11 @@ public sealed class TheUnknownPlugin : BasePlugin
     private static TheUnknownPlugin _plugin;
     private static bool _loggedSoloSuppression;
 
+    internal static void LogExternal(string message)
+    {
+        _plugin?.Log.LogInfo(message);
+    }
+
     public override void Load()
     {
         _plugin = this;
@@ -184,7 +189,12 @@ public sealed class TheUnknownPlugin : BasePlugin
 
     private static void PlayerFixedUpdatePostfix()
     {
-        try { HorrorLoop.Tick(IsHostInStartedSoloMatch()); }
+        try
+        {
+            bool solo = IsHostInStartedSoloMatch();
+            UnknownTablet.Tick(solo);
+            HorrorLoop.Tick(solo);
+        }
         catch (Exception ex) { _plugin?.Log.LogWarning($"Horror loop tick failed: {ex.GetType().Name}: {ex.Message}"); }
     }
 
@@ -259,6 +269,7 @@ public sealed class TheUnknownPlugin : BasePlugin
     public override bool Unload()
     {
         HorrorLoop.Reset();
+        UnknownTablet.Reset();
         _harmony?.UnpatchSelf();
         Log.LogInfo($"{PluginName} unloaded.");
         return true;

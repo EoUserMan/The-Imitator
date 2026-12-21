@@ -30,11 +30,12 @@ public sealed class TheUnknownPlugin : BasePlugin
         int patchedLobby = PatchLobbyMinimum();
         int patchedEndChecks = PatchEndCriteriaMethods();
         int patchedPlayerUpdate = PatchPlayerUpdate();
+        int patchedHudUpdate = PatchHudUpdate();
 
         Log.LogInfo(
             $"{PluginName} {PluginVersion} loaded. " +
             $"OnePlayer patches: lobby={patchedLobby}, end-checks={patchedEndChecks}; " +
-            $"horror update hook={patchedPlayerUpdate}.");
+            $"horror update hook={patchedPlayerUpdate}; tablet HUD hook={patchedHudUpdate}.");
 
         if (patchedEndChecks == 0)
             Log.LogWarning("No CheckEndCriteria method was patched; solo end-prevention may not work on this game version.");
@@ -145,6 +146,36 @@ public sealed class TheUnknownPlugin : BasePlugin
         }
     }
 
+
+    private int PatchHudUpdate()
+    {
+        var hudType = AccessTools.TypeByName("HudManager");
+        var update = hudType == null ? null : AccessTools.Method(hudType, "Update");
+        if (update == null)
+        {
+            Log.LogWarning("HudManager.Update not found; tablet touch input may not refresh.");
+            return 0;
+        }
+
+        try
+        {
+            var postfix = AccessTools.Method(typeof(TheUnknownPlugin), nameof(HudUpdatePostfix));
+            _harmony.Patch(update, postfix: new HarmonyMethod(postfix));
+            return 1;
+        }
+        catch (Exception ex)
+        {
+            Log.LogWarning($"Could not install tablet HUD hook: {ex.GetType().Name}: {ex.Message}");
+            return 0;
+        }
+    }
+
+    private static void HudUpdatePostfix()
+    {
+        try { UnknownTablet.Tick(IsHostInStartedSoloMatch()); }
+        catch (Exception ex) { _plugin?.Log.LogWarning($"Tablet update failed: {ex.GetType().Name}: {ex.Message}"); }
+    }
+
     private static void LobbyUpdatePrefix(object __instance)
     {
         try
@@ -191,9 +222,7 @@ public sealed class TheUnknownPlugin : BasePlugin
     {
         try
         {
-            bool solo = IsHostInStartedSoloMatch();
-            UnknownTablet.Tick(solo);
-            HorrorLoop.Tick(solo);
+            HorrorLoop.Tick(IsHostInStartedSoloMatch());
         }
         catch (Exception ex) { _plugin?.Log.LogWarning($"Horror loop tick failed: {ex.GetType().Name}: {ex.Message}"); }
     }

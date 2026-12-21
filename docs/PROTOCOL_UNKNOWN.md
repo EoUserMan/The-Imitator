@@ -105,6 +105,25 @@ This document defines the mandatory story progression for **AMONG US: THE UNKNOW
 
 **Story beat:** the session continues, but the entity can repeat what it learned.
 
+
+## UNKNOWN DEVICE mission tablet
+
+The campaign is guided by an in-game tablet named **UNKNOWN DEVICE**. The tablet is the player's mission control and must be available on the host's HUD during the solo campaign.
+
+- Show the active chapter, exact mission, short instruction, destination room, and objective progress.
+- Provide a Guidance page with a room name and, only when supported by verified map APIs, a directional/map marker.
+- Provide a Campaign page showing completed, active, and locked chapters.
+- Provide a Records page that unlocks evidence only after the corresponding story event.
+- Provide brief Alerts when objectives or story events change.
+- During pursuit, switch to a minimal **ESCAPE THE IMITATOR** display.
+- Opening or closing the tablet never advances the campaign.
+- The tablet reads campaign state; it must not own or modify objective progression.
+- If the player enters the wrong room or stays inactive, show a reminder without skipping the objective.
+- Any temporary route restriction must leave at least one valid route to the current objective.
+- Use large touch targets, readable high-contrast text, and an Android-friendly responsive layout.
+
+Detailed UI behavior and implementation constraints are in [docs/UNKNOWN_DEVICE_TABLET.md](UNKNOWN_DEVICE_TABLET.md).
+
 ## Objective tracker states
 
 Use a small state machine separate from the existing encounter/chase state:
@@ -141,7 +160,9 @@ Keep campaign progression and entity encounter logic separate:
 
 ## Acceptance checklist
 
-- [ ] A fresh solo session starts at Routine inspection.
+- [ ] A fresh solo session starts at Routine inspection and the UNKNOWN DEVICE tablet displays the first mission.
+- [ ] The tablet always shows the active objective, destination, instruction, and progress.
+- [ ] The tablet's guidance never skips or independently completes an objective.
 - [ ] The player cannot skip ahead by waiting.
 - [ ] Each objective points to a valid room on the selected map.
 - [ ] The camera chapter shows a host-matching duplicate only locally.

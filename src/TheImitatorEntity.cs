@@ -14,7 +14,9 @@ internal static class TheImitatorEntity
     private static GameObject _entity;
     private static SpriteRenderer _entityRenderer;
     private static GameObject _overlay;
-    private static TMP_Text _overlayText;\n    private static GameObject _cameraCopy;\n    private static float _cameraCopyUntil;
+    private static TMP_Text _overlayText;
+    private static GameObject _cameraCopy;
+    private static float _cameraCopyUntil;
     private static float _phaseUntil;
     private static float _chaseStarted;
     private static int _encounter;
@@ -35,7 +37,12 @@ internal static class TheImitatorEntity
             return;
         }
 
-        if (_cameraCopy != null && Time.unscaledTime >= _cameraCopyUntil)\n        {\n            UnityEngine.Object.Destroy(_cameraCopy);\n            _cameraCopy = null;\n        }\n        if (!_enabled) return;
+        if (_cameraCopy != null && Time.unscaledTime >= _cameraCopyUntil)
+        {
+            UnityEngine.Object.Destroy(_cameraCopy);
+            _cameraCopy = null;
+        }
+        if (!_enabled) return;
         if (_phase == Phase.Inactive) SpawnDisguise();
 
         object player = GetStatic(AccessTools.TypeByName("PlayerControl"), "LocalPlayer");

@@ -2,7 +2,7 @@
 
 A host-only psychological-horror mod concept for Among Us, built around a solo session powered by the OnePlayer foundation.
 
-> **Current status:** initial C# scaffold and an early host-local UNKNOWN DEVICE tablet prototype are committed. The tablet code includes an on-screen mission card, a touch-openable panel, a campaign/records view, room-target lookup, and a directional screen-edge arrow when map coordinates are available. The tablet and navigation have not yet passed a successful build or in-game test. The visual entity, pathfinding, disguise/reveal animation, audio, and jumpscare assets are not implemented yet.
+> **Current status:** the mandatory Protocol UNKNOWN campaign, touch-driven UNKNOWN DEVICE tablet, room guidance, local duplicate-sprite event, and an initial local Imitator disguise/reveal/chase/jumpscare loop are implemented as prototypes. GitHub Actions successfully compiles the plugin DLL. The project has **not** yet been tested inside Among Us on Android; full cosmetics, map-aware pathfinding, real console hooks, custom audio, and final scare assets remain unfinished. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## Core concept
 
@@ -16,7 +16,7 @@ The experience combines psychological horror, environmental unease, and chase se
 
 The story now has a mandatory objective-based campaign before the first chase. The player must investigate the ship in sequence: routine inspection, power fluctuation, extra movement signal, camera anomaly, corrupted communications record, signal tracing, true-form reveal, and only then the pursuit. Waiting alone cannot skip objectives.
 
-The full chapter flow, objective states, fallback rules for map interactions, and acceptance checklist are documented in [docs/PROTOCOL_UNKNOWN.md](docs/PROTOCOL_UNKNOWN.md). The player is guided by the **UNKNOWN DEVICE** mission tablet, which displays the current mission, destination, progress, campaign chapters, and unlocked ship records. Its UI specification is in [docs/UNKNOWN_DEVICE_TABLET.md](docs/UNKNOWN_DEVICE_TABLET.md).
+The full chapter flow, objective states, fallback rules for map interactions, and acceptance checklist are documented in [docs/PROTOCOL_UNKNOWN.md](docs/PROTOCOL_UNKNOWN.md). The **UNKNOWN DEVICE** tablet displays the current mission, destination, progress, story log, campaign chapters, and unlocked ship records. Its UI specification is in [docs/UNKNOWN_DEVICE_TABLET.md](docs/UNKNOWN_DEVICE_TABLET.md). Current implementation limits are listed in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## The Imitator
 

@@ -174,6 +174,9 @@ public sealed class TheUnknownPlugin : BasePlugin
     {
         try
         {
+            // The OnePlayer minimum-player override is only enabled for The Skeld.
+            if (!IsSkeldMap()) return;
+
             var property = AccessTools.Property(__instance.GetType(), "MinPlayers");
             if (property != null && property.CanWrite)
             {
@@ -224,7 +227,43 @@ public sealed class TheUnknownPlugin : BasePlugin
 
         object players = ReadStaticMember(playerType, "AllPlayerControls");
         int? count = players == null ? null : ReadCollectionCount(players);
-        return count.HasValue && count.Value == 1;
+        return count.HasValue && count.Value == 1 && IsSkeldMap();
+    }
+
+    // Among Us map id 0 is The Skeld. If the current map cannot be read,
+    // fail closed so the mod remains inactive rather than running elsewhere.
+    private static bool IsSkeldMap()
+    {
+        try
+        {
+            Type optionsManagerType = AccessTools.TypeByName("GameOptionsManager");
+            object manager = ReadStaticMember(optionsManagerType, "Instance");
+            object options = manager == null ? null : ReadMember(manager, "CurrentGameOptions");
+            object mapId = options == null ? null : ReadMember(options, "MapId");
+            if (mapId == null) return false;
+
+            string mapName = mapId.ToString();
+            if (mapName.IndexOf("Skeld", StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+
+            return Convert.ToInt32(mapId) == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static object ReadMember(object target, string name)
+    {
+        if (target == null) return null;
+        try
+        {
+            var property = AccessTools.Property(target.GetType(), name);
+            if (property != null) return property.GetValue(target);
+            return AccessTools.Field(target.GetType(), name)?.GetValue(target);
+        }
+        catch { return null; }
     }
 
     private static object ReadStaticMember(Type type, string name)

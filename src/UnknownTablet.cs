@@ -59,17 +59,17 @@ internal static class UnknownTablet
             _root.AddComponent<GraphicRaycaster>();
             _rootRect = _root.GetComponent<RectTransform>();
 
-            var hudPanel = MakePanel("MissionHUD", _root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -20), new Vector2(560, 150), new Color(0.025f, 0.035f, 0.055f, 0.9f));
-            _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(16, -12), new Vector2(528, 126), 20, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
+            var hudPanel = MakePanel("MissionHUD", _root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -20), new Vector2(560, 170), new Color(0.025f, 0.035f, 0.055f, 0.9f));
+            _missionHud = MakeText("MissionText", hudPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(16, -12), new Vector2(528, 146), 34, new Color(0.9f, 0.96f, 1f), TextAlignmentOptions.TopLeft);
 
             var tabletButton = MakePanel("TabletButton", _root.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-20, -20), new Vector2(220, 76), new Color(0.12f, 0.18f, 0.24f, 0.97f));
-            MakeText("TabletButtonLabel", tabletButton.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(8, -8), new Vector2(204, 60), 23, Color.white, TextAlignmentOptions.Center).text = "UNKNOWN DEVICE";
+            MakeText("TabletButtonLabel", tabletButton.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(8, -8), new Vector2(204, 60), 32, Color.white, TextAlignmentOptions.Center).text = "UNKNOWN DEVICE";
 
-            _tabletPanel = MakePanel("TabletPanel", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 590), new Color(0.012f, 0.02f, 0.035f, 0.98f));
-            _tabletText = MakeText("TabletContent", _tabletPanel.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(760, 480), 21, new Color(0.82f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
+            _tabletPanel = MakePanel("TabletPanel", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 900), new Color(0.012f, 0.02f, 0.035f, 0.98f));
+            _tabletText = MakeText("TabletContent", _tabletPanel.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(820, 760), 24, new Color(0.82f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
 
             var inspectPanel = MakePanel("InspectButton", _tabletPanel.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(340, 64), new Color(0.48f, 0.12f, 0.12f, 0.98f));
-            _inspectText = MakeText("InspectButtonText", inspectPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(320, 52), 24, Color.white, TextAlignmentOptions.Center);
+            _inspectText = MakeText("InspectButtonText", inspectPanel.transform, new Vector2(1, 1), new Vector2(0, 1), new Vector2(10, -6), new Vector2(320, 52), 34, Color.white, TextAlignmentOptions.Center);
             _tabletPanel.SetActive(false);
 
             _arrowPanel = MakePanel("NavigationArrow", _root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(86, 86), new Color(0.02f, 0.04f, 0.06f, 0.62f));
@@ -137,10 +137,8 @@ internal static class UnknownTablet
         if (!_open) return;
 
         // The action button is at the bottom-center of the tablet.
-        bool onInspectButton =
-            point.x >= Screen.width * 0.5f - 210f &&
-            point.x <= Screen.width * 0.5f + 210f &&
-            point.y <= Screen.height * 0.5f - 190f;
+        bool onInspectButton = _inspectText != null &&
+            RectTransformUtility.RectangleContainsScreenPoint(_inspectText.rectTransform, point, null);
 
         if (!onInspectButton) return;
         if (ProtocolCampaign.IsPlayerNearTarget())
@@ -181,6 +179,7 @@ internal static class UnknownTablet
                 "PROGRESS: " + progress + "\n" +
                 (near ? "STATUS: TARGET IN RANGE — INSPECT AVAILABLE\n\n" : "STATUS: FOLLOW THE DIRECTION ARROW\n\n") +
                 "CAMPAIGN\n" + BuildCampaignList(index) + "\n\n" +
+                "STORY LOG\n" + ProtocolCampaign.StoryText + "\n\n" +
                 "SHIP RECORDS\n" + ProtocolCampaign.RecordsText + "\n\n" +
                 (ProtocolCampaign.Alert.Length > 0 ? "ALERT: " + ProtocolCampaign.Alert : "SYSTEM: ONLINE");
         }

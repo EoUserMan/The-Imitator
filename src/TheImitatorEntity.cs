@@ -23,7 +23,9 @@ internal static class TheImitatorEntity
     private static AudioSource _audioSource;
     private static AudioClip _sting;
     private static GameObject _cameraCopy;
+    private static GameObject _cameraUi;
     private static float _cameraCopyUntil;
+    private static float _cameraUiUntil;
     private static float _phaseUntil;
     private static float _chaseStarted;
     private static int _encounter;
@@ -48,6 +50,11 @@ internal static class TheImitatorEntity
         {
             UnityEngine.Object.Destroy(_cameraCopy);
             _cameraCopy = null;
+        }
+        if (_cameraUi != null && Time.unscaledTime >= _cameraUiUntil)
+        {
+            UnityEngine.Object.Destroy(_cameraUi);
+            _cameraUi = null;
         }
 
         if (!ProtocolCampaign.IsRevealOrPursuit || !_enabled) return;
@@ -157,11 +164,57 @@ internal static class TheImitatorEntity
                 return;
             }
             _cameraCopyUntil = Time.unscaledTime + 2.7f;
+            ShowCameraFeedOverlay();
             TheUnknownPlugin.LogExternal("[THE IMITATOR] A local host-appearance duplicate appeared during the camera anomaly.");
         }
         catch (Exception ex)
         {
             TheUnknownPlugin.LogExternal("[THE IMITATOR] Camera anomaly visual unavailable: " + ex.GetType().Name);
+        }
+    }
+
+    private static void ShowCameraFeedOverlay()
+    {
+        try
+        {
+            if (_cameraUi != null) UnityEngine.Object.Destroy(_cameraUi);
+            _cameraUi = new GameObject("TheUnknown_CameraFeedUI", Il2CppType.Of<RectTransform>());
+            UnityEngine.Object.DontDestroyOnLoad(_cameraUi);
+            Canvas canvas = _cameraUi.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 32600;
+            CanvasScaler scaler = _cameraUi.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+
+            GameObject panel = new GameObject("CameraFeedPanel", Il2CppType.Of<RectTransform>(), Il2CppType.Of<CanvasRenderer>(), Il2CppType.Of<Image>());
+            panel.transform.SetParent(_cameraUi.transform, false);
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(1f, 0f);
+            panelRect.anchorMax = new Vector2(1f, 0f);
+            panelRect.pivot = new Vector2(1f, 0f);
+            panelRect.anchoredPosition = new Vector2(-28f, 28f);
+            panelRect.sizeDelta = new Vector2(600f, 190f);
+            panel.GetComponent<Image>().color = new Color(0.015f, 0.035f, 0.04f, 0.94f);
+
+            GameObject label = new GameObject("CameraFeedText", Il2CppType.Of<RectTransform>(), Il2CppType.Of<CanvasRenderer>());
+            label.transform.SetParent(panel.transform, false);
+            RectTransform labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(20f, 14f);
+            labelRect.offsetMax = new Vector2(-20f, -14f);
+            TextMeshProUGUI text = label.AddComponent<TextMeshProUGUI>();
+            text.text = "SECURITY FEED  /  CAM 03\nSIGNAL DETECTED\nSUBJECT MATCH: 100%\nSECOND CREWMATE DETECTED";
+            text.fontSize = 29f;
+            text.color = new Color(0.65f, 1f, 0.78f, 1f);
+            text.alignment = TextAlignmentOptions.Center;
+            text.enableWordWrapping = true;
+            _cameraUiUntil = Time.unscaledTime + 2.7f;
+        }
+        catch (Exception ex)
+        {
+            TheUnknownPlugin.LogExternal("[THE IMITATOR] Camera feed overlay unavailable: " + ex.GetType().Name);
         }
     }
 
@@ -515,6 +568,9 @@ internal static class TheImitatorEntity
         if (_cameraCopy != null) UnityEngine.Object.Destroy(_cameraCopy);
         _cameraCopy = null;
         _cameraCopyUntil = 0f;
+        if (_cameraUi != null) UnityEngine.Object.Destroy(_cameraUi);
+        _cameraUi = null;
+        _cameraUiUntil = 0f;
         if (_overlay != null) UnityEngine.Object.Destroy(_overlay);
         _overlay = null;
         _overlayBackground = null;

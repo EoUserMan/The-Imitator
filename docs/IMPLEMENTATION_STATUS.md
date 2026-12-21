@@ -1,7 +1,14 @@
 # Implementation status — 2026-12-21
 
+## Map scope
+
+- The plugin now checks the active map and permits its solo-session behavior only when the map ID resolves to The Skeld (map ID 0).
+- The lobby minimum-player override is also gated by the same The Skeld check. If the map ID cannot be read, the check fails closed and the mod does not activate.
+- This restriction is implemented in code but still needs in-game confirmation with The Skeld selected and with another map selected.
+
 ## Implemented in the current C# prototype
 
+- The Skeld-only activation gate for solo behavior and lobby minimum-player override.
 - Mandatory Protocol UNKNOWN campaign controller, separate from the tablet UI.
 - Sequential objectives: three routine inspection points, power anomaly, extra movement signature, camera duplicate, corrupted record, signal trace, reveal, and repeatable pursuit.
 - Investigation stages require the host to reach the selected room position and press INSPECT TARGET on the tablet. Waiting or opening the tablet does not advance the story.

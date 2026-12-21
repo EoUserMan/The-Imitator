@@ -2,10 +2,23 @@
 
 The tablet is the player's mission control and the primary guide for the mandatory Protocol UNKNOWN campaign. It must be readable on Android and must never require the player to guess the next step.
 
+## Current code status
+
+An initial implementation now exists in `src/UnknownTablet.cs` and is connected to the solo-session HUD lifecycle:
+
+- a persistent on-screen mission card;
+- an **UNKNOWN DEVICE** touch target that opens the tablet panel;
+- campaign list and unlocked diagnostic records;
+- a screen-edge direction arrow aimed at a destination room when that room can be found in the active map data;
+- initial room-proximity progress for the first investigation objectives;
+- cleanup when the solo session ends or the plugin unloads.
+
+This is an early implementation, not a completed or game-verified feature. The current mission sequence is a prototype; console interaction checks, map-by-map destination validation, reveal/chase integration, and Android in-game testing remain outstanding. If the current map does not expose a matching room destination, the arrow is hidden and the tablet reports that the destination is unavailable rather than pointing to a false location.
+
 ## Opening and presentation
 
-- Add a small tablet button to the host's HUD during the solo campaign.
-- Tapping it opens a compact, dark sci-fi panel named **UNKNOWN DEVICE**.
+- [x] Add an initial tablet touch target to the host's HUD during the solo campaign.
+- [x] Tapping it opens a compact, dark sci-fi panel named **UNKNOWN DEVICE**.
 - The panel can be closed without losing progress.
 - Keep the tablet available throughout investigation chapters, reveal, pursuit, and cooldown, but simplify its content during intense chase moments.
 - The interface is local to the host. It must not create networked objects or send game messages.

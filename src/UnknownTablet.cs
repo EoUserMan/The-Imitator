@@ -165,7 +165,8 @@ internal static class UnknownTablet
         string hud = "UNKNOWN DEVICE  /  PROTOCOL UNKNOWN\n" +
                      "MISSION: " + title + "\n" +
                      instruction + "\n" +
-                     "DESTINATION: " + destination + "   " + progress;
+                     "DESTINATION: " + destination + "   " + progress +
+                     (ProtocolCampaign.Alert.Length > 0 ? "\\nALERT: " + ProtocolCampaign.Alert : "");
         if (_missionHud != null) _missionHud.text = hud;
 
         if (_tabletText != null)
@@ -185,7 +186,7 @@ internal static class UnknownTablet
         }
 
         if (_inspectText != null)
-            _inspectText.text = near ? "INSPECT TARGET" : "MOVE CLOSER";
+            _inspectText.text = index >= 7 ? "KEEP MOVING" : (index == 6 ? "REVEAL IN PROGRESS" : (near ? "INSPECT TARGET" : "MOVE CLOSER"));
 
         bool hasTarget = ProtocolCampaign.HasTarget && index < 6;
         UpdateArrow(hasTarget, ProtocolCampaign.TargetPosition);

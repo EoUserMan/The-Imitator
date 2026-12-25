@@ -4,27 +4,27 @@
     "name": "The Imitator BP",
     "description": "Behavior and horror director for The Imitator.",
     "uuid": "a9b16d0e-8b0d-4d61-9e26-1c6a7c3a1001",
-    "version": [1, 1, 0],
+    "version": [1, 1, 1],
     "min_engine_version": [1, 21, 60]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "a9b16d0e-8b0d-4d61-9e26-1c6a7c3a1002",
-      "version": [1, 1, 0]
+      "version": [1, 1, 1]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "a9b16d0e-8b0d-4d61-9e26-1c6a7c3a1003",
-      "version": [1, 1, 0],
+      "version": [1, 1, 1],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "b9b16d0e-8b0d-4d61-9e26-1c6a7c3a2001",
-      "version": [1, 1, 0]
+      "version": [1, 1, 1]
     },
     {
       "module_name": "@minecraft/server",

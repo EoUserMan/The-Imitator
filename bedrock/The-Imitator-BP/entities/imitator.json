@@ -5,7 +5,14 @@
       "identifier": "eouser:imitator",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "eouser:revealed": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "component_groups": {
       "eouser:awake": {
@@ -99,6 +106,9 @@
       "eouser:awaken": {
         "add": {
           "component_groups": ["eouser:awake"]
+        },
+        "set_property": {
+          "eouser:revealed": true
         }
       }
     }

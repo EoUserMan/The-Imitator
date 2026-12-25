@@ -2,13 +2,23 @@
   "format_version": "1.8.0",
   "render_controllers": {
     "controller.render.eouser.imitator": {
+      "arrays": {
+        "textures": {
+          "array.skins": [
+            "Texture.mimic",
+            "Texture.default"
+          ]
+        }
+      },
       "geometry": "Geometry.default",
       "materials": [
         {
           "*": "Material.default"
         }
       ],
-      "textures": ["Texture.default"]
+      "textures": [
+        "array.skins[query.property('eouser:revealed')]"
+      ]
     }
   }
 }

@@ -7,7 +7,8 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/imitator"
+        "default": "textures/entity/imitator",
+        "mimic": "textures/entity/imitator_mimic"
       },
       "geometry": {
         "default": "geometry.eouser.imitator"

@@ -110,7 +110,7 @@ function createSighting(player) {
     }
 
     const entity = dimension.spawnEntity(ENTITY_ID, spawnAt);
-    entity.nameTag = "";
+    entity.nameTag = "Steve";
     entity.addTag("eouser_imitator");
     entity.addTag("eouser_watching");
 
@@ -135,6 +135,7 @@ function awaken(entity, state, player) {
 
   try {
     entity.triggerEvent("eouser:awaken");
+    entity.nameTag = "";
     entity.removeTag("eouser_watching");
     entity.addTag("eouser_awake");
     state.awakened = true;
@@ -188,6 +189,7 @@ function updateEntities() {
       try {
         let state = entityStates.get(entity.id);
         if (!state) {
+          entity.nameTag = "Steve";
           state = {
             bornAt: elapsedSeconds,
             awakenAt: elapsedSeconds + 7,

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import zipfile
 from pathlib import Path
+from io import BytesIO
 
 ROOT = Path(__file__).resolve().parents[1]
 BEDROCK = ROOT / "bedrock"
@@ -51,21 +52,28 @@ def validate() -> None:
     script_path = BP / script_modules[0]["entry"]
     require(script_path.is_file(), "script entry does not exist: " + str(script_path))
 
-    bp_entity_path = BP / "entities" / "imitator.json"
-    rp_entity_path = RP / "entity" / "imitator.entity.json"
-    bp_entity = load_json(bp_entity_path)
-    rp_entity = load_json(rp_entity_path)
-    bp_id = bp_entity["minecraft:entity"]["description"]["identifier"]
-    rp_id = rp_entity["minecraft:client_entity"]["description"]["identifier"]
-    require(bp_id == ENTITY_ID and rp_id == ENTITY_ID, "behavior/client entity identifiers do not match")
+    bp_entity = load_json(BP / "entities" / "imitator.json")
+    rp_entity = load_json(RP / "entity" / "imitator.entity.json")
+    bp_desc = bp_entity["minecraft:entity"]["description"]
+    rp_desc = rp_entity["minecraft:client_entity"]["description"]
+    require(bp_desc["identifier"] == ENTITY_ID, "behavior entity identifier mismatch")
+    require(rp_desc["identifier"] == ENTITY_ID, "resource entity identifier mismatch")
 
-    client_desc = rp_entity["minecraft:client_entity"]["description"]
-    texture_key = client_desc["textures"]["default"]
-    require((RP / (texture_key + ".png")).is_file(), "entity texture is missing: " + texture_key)
+    properties = bp_desc.get("properties", {})
+    require(
+        properties.get("eouser:revealed", {}).get("client_sync") is True,
+        "the reveal property must be client-synced",
+    )
+    require(
+        "eouser:revealed" in bp_entity["minecraft:entity"].get("events", {}).get("eouser:awaken", {}).get("set_property", {}),
+        "awaken event must set the reveal property",
+    )
 
-    geometry_key = client_desc["geometry"]["default"]
-    geometry_file = RP / "models" / "entity" / "imitator.geo.json"
-    geometry = load_json(geometry_file)
+    for texture_path in rp_desc["textures"].values():
+        require((RP / (texture_path + ".png")).is_file(), "entity texture is missing: " + texture_path)
+
+    geometry_key = rp_desc["geometry"]["default"]
+    geometry = load_json(RP / "models" / "entity" / "imitator.geo.json")
     geometry_ids = {entry["description"]["identifier"] for entry in geometry["minecraft:geometry"]}
     require(geometry_key in geometry_ids, "client entity geometry does not exist in geometry file")
 
@@ -77,7 +85,7 @@ def validate() -> None:
     require((RP / "texts" / "languages.json").is_file(), "resource pack language list missing")
     require((RP / "texts" / "pt_BR.lang").is_file(), "Portuguese localization missing")
 
-    print("Cross-pack references OK.")
+    print("Cross-pack references and reveal property OK.")
     print("Script entry OK:", script_path.relative_to(ROOT))
 
 
@@ -106,7 +114,6 @@ def package() -> Path:
         require(bp_file.name in names and rp_file.name in names, ".mcaddon must contain both .mcpack files")
         for pack_name in (bp_file.name, rp_file.name):
             data = outer.read(pack_name)
-            from io import BytesIO
             with zipfile.ZipFile(BytesIO(data), "r") as pack:
                 require("manifest.json" in pack.namelist(), pack_name + " must contain manifest.json at its root")
 

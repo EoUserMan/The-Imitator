@@ -20,7 +20,7 @@
         "animate": ["controller"]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.eouser.imitator"
       ],
       "spawn_egg": {
         "base_color": "#15151A",

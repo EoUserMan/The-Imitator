@@ -1,19 +1,26 @@
-# Development notes
+# Development and testing
 
 ## Architecture
-- `bedrock/The-Imitator-BP`: entity behavior and JavaScript director.
-- `bedrock/The-Imitator-RP`: client entity, geometry, render controller and animation.
-- `.github/workflows/build.yml`: JSON validation and .mcaddon packaging.
+- `bedrock/The-Imitator-BP`: entity behavior, stable Script API, and horror director.
+- `bedrock/The-Imitator-RP`: entity model, custom texture, animation controller, animations, and localized name.
+- `tools/validate_and_package.py`: validates JSON and pack cross-references, then packages two .mcpack files inside the final .mcaddon.
+- `.github/workflows/build.yml`: checks JavaScript syntax and uploads the packaged artifact.
 
-## Prototype behavior
-The script schedules an initial sighting after 75 seconds. It creates at most one Imitator in a dimension near the player's rear-facing direction. The entity then uses native Bedrock target selection, navigation and melee behavior to approach players. If no player remains near it, the script removes it.
+## Gameplay loop
+1. When a player joins, the director schedules a first sighting after about 60 seconds.
+2. It searches for a safe surface location behind the player within loaded chunks.
+3. The creature appears in its watching state and remains almost still.
+4. After a short delay, or when a player gets close, the script activates its Bedrock AI.
+5. The active entity selects a nearby player and uses native navigation and melee behavior.
+6. The director manages proximity audio, a brief Darkness effect, cleanup, and future sightings.
 
-## Next development milestones
-1. Test import and entity rendering on the target Bedrock release.
-2. Replace the temporary vanilla Warden texture with original pixel art.
-3. Add proper player-skin mimicry and a controlled reveal phase.
-4. Add custom sound assets and more varied world events.
-5. Tune spawn timing and pursuit difficulty after in-game testing.
+## Manual testing
+Use `/scriptevent eouser:spawn` to test immediately. Use `/scriptevent eouser:clear` to remove it. If the creature does not appear, check that both packs are active, cheats are enabled for commands, and the world is using a supported Bedrock version.
 
-## Important
-The first workflow verifies JSON syntax and packages the add-on; it does not replace testing in Minecraft itself. The Script API and entity component support must be checked against the exact Bedrock version used for release.
+## Compatibility design
+The behavior pack uses the stable Script API module `@minecraft/server` 1.17.0. It does not require Beta APIs or the Beta APIs experiment. The declared minimum engine version is 1.21.60.
+
+## Known limitations and next upgrades
+- Actual player custom-skin copying is not implemented; the creature has its own fixed humanoid skin.
+- Custom recorded audio, a full reveal/jumpscare sequence, better path-selection logic, and more world events can be added after the first in-game test.
+- GitHub Actions validates syntax, JSON, cross-file references, and archive structure. It cannot run Minecraft Bedrock itself; import and gameplay still require a real Bedrock client.

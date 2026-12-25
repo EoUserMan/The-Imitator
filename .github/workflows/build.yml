@@ -1,4 +1,4 @@
-name: Build Bedrock Add-on
+name: Build The Imitator - Bedrock
 
 on:
   push:
@@ -15,33 +15,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate JSON files
-        shell: bash
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          files = list(Path("bedrock").rglob("*.json"))
-          if not files:
-              raise SystemExit("No Bedrock JSON files found")
-          for path in files:
-              with path.open(encoding="utf-8") as f:
-                  json.load(f)
-              print(f"OK: {path}")
-          PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-      - name: Package behavior and resource packs
-        run: |
-          mkdir -p build
-          cd bedrock
-          zip -qr ../build/The-Imitator-BP.mcpack The-Imitator-BP
-          zip -qr ../build/The-Imitator-RP.mcpack The-Imitator-RP
-          cd ../build
-          zip -q The-Imitator-Bedrock.mcaddon The-Imitator-BP.mcpack The-Imitator-RP.mcpack
+      - name: Check JavaScript module syntax
+        run: node --input-type=module --check < bedrock/The-Imitator-BP/scripts/main.js
 
-      - name: Upload .mcaddon
+      - name: Validate packs and create .mcaddon
+        run: python tools/validate_and_package.py
+
+      - name: Upload Minecraft Bedrock add-on
         uses: actions/upload-artifact@v4
         with:
           name: The-Imitator-Bedrock
           path: build/The-Imitator-Bedrock.mcaddon
           if-no-files-found: error
+          retention-days: 90

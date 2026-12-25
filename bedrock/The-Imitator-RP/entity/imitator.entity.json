@@ -7,13 +7,14 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/warden/warden"
+        "default": "textures/entity/imitator"
       },
       "geometry": {
         "default": "geometry.eouser.imitator"
       },
       "animations": {
         "idle": "animation.eouser.imitator.idle",
+        "walk": "animation.eouser.imitator.walk",
         "controller": "controller.animation.eouser.imitator"
       },
       "scripts": {
@@ -23,7 +24,7 @@
         "controller.render.eouser.imitator"
       ],
       "spawn_egg": {
-        "base_color": "#15151A",
+        "base_color": "#101015",
         "overlay_color": "#8B2028"
       }
     }

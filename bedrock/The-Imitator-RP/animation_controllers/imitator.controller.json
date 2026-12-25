@@ -2,10 +2,23 @@
   "format_version": "1.10.0",
   "animation_controllers": {
     "controller.animation.eouser.imitator": {
-      "initial_state": "idle",
+      "initial_state": "watching",
       "states": {
-        "idle": {
-          "animations": ["idle"]
+        "watching": {
+          "animations": ["idle"],
+          "transitions": [
+            {
+              "walking": "query.modified_move_speed > 0.01"
+            }
+          ]
+        },
+        "walking": {
+          "animations": ["walk"],
+          "transitions": [
+            {
+              "watching": "query.modified_move_speed <= 0.01"
+            }
+          ]
         }
       }
     }

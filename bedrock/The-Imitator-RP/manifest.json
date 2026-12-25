@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "The Imitator RP",
+    "description": "Models, textures and animations for The Imitator.",
+    "uuid": "b9b16d0e-8b0d-4d61-9e26-1c6a7c3a2001",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b9b16d0e-8b0d-4d61-9e26-1c6a7c3a2002",
+      "version": [1, 0, 0]
+    }
+  ]
+}

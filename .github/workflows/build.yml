@@ -1,13 +1,12 @@
-name: Build The Unknown
+name: Build Bedrock Add-on
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
-    paths:
-      - "src/**"
-      - ".github/workflows/build.yml"
-      - "OnePlayer-refs.zip"
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -16,26 +15,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check and extract game references
+      - name: Validate JSON files
         shell: bash
         run: |
-          if [ ! -f OnePlayer-refs.zip ]; then
-            echo "::error::Missing OnePlayer-refs.zip at the repository root. Add the reference ZIP used by the OnePlayer project, then rerun this workflow."
-            exit 1
-          fi
-          unzip -o OnePlayer-refs.zip -d .
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path("bedrock").rglob("*.json"))
+          if not files:
+              raise SystemExit("No Bedrock JSON files found")
+          for path in files:
+              with path.open(encoding="utf-8") as f:
+                  json.load(f)
+              print(f"OK: {path}")
+          PY
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
+      - name: Package add-on
+        run: |
+          mkdir -p build
+          cd bedrock
+          zip -r ../build/The-Imitator-Bedrock.mcaddon The-Imitator-BP The-Imitator-RP
 
-      - name: Build
-        run: dotnet build src/TheUnknown.csproj --configuration Release --verbosity minimal
-
-      - name: Upload plugin
+      - name: Upload .mcaddon
         uses: actions/upload-artifact@v4
         with:
-          name: TheUnknown-DLL
-          path: src/bin/Release/net10.0/TheUnknown.dll
+          name: The-Imitator-Bedrock
+          path: build/The-Imitator-Bedrock.mcaddon
           if-no-files-found: error

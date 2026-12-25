@@ -1,0 +1,13 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.eouser.imitator": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": ["idle"]
+        }
+      }
+    }
+  }
+}

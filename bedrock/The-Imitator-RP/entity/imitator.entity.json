@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "eouser:imitator",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/warden/warden"
+      },
+      "geometry": {
+        "default": "geometry.eouser.imitator"
+      },
+      "animations": {
+        "idle": "animation.eouser.imitator.idle",
+        "controller": "controller.animation.eouser.imitator"
+      },
+      "scripts": {
+        "animate": ["controller"]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#15151A",
+        "overlay_color": "#8B2028"
+      }
+    }
+  }
+}

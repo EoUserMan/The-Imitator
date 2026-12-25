@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "the_imitator",
+  "version": "${version}",
+  "name": "The Imitator",
+  "description": "A slow-burn Minecraft Java horror encounter by EoUser.",
+  "authors": ["EoUser"],
+  "contact": {
+    "sources": "https://github.com/EoUserMan/The-Imitator"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "br.com.eouser.theimitator.TheImitatorMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

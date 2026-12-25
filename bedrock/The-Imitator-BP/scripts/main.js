@@ -44,7 +44,7 @@ function getDimensions() {
   }).filter(Boolean);
 }
 
-function findSafeSpawn(player, minDistance = 24, maxDistance = 32) {
+function findSafeSpawn(player, minDistance = 12, maxDistance = 24) {
   const dimension = player.dimension;
   const view = player.getViewDirection();
   const flatLength = Math.sqrt(view.x * view.x + view.z * view.z) || 1;
@@ -52,35 +52,44 @@ function findSafeSpawn(player, minDistance = 24, maxDistance = 32) {
   const backZ = -view.z / flatLength;
   const sideX = -backZ;
   const sideZ = backX;
-  const distance = randomInt(minDistance, maxDistance);
-  const offsets = [0, 4, -4, 7, -7];
   const baseY = Math.floor(player.location.y);
 
-  for (const offset of offsets) {
-    const x = Math.floor(player.location.x + backX * distance + sideX * offset);
-    const z = Math.floor(player.location.z + backZ * distance + sideZ * offset);
+  // Try several distances and side offsets so small hills or vegetation
+  // do not make the encounter impossible to spawn.
+  const distances = [maxDistance, Math.floor((minDistance + maxDistance) / 2), minDistance, 8, 6];
+  const offsets = [0, 3, -3, 6, -6, 9, -9, 12, -12];
 
-    if (!dimension.isChunkLoaded({ x, y: baseY, z })) continue;
+  for (const distance of distances) {
+    for (const offset of offsets) {
+      const x = Math.floor(player.location.x + backX * distance + sideX * offset);
+      const z = Math.floor(player.location.z + backZ * distance + sideZ * offset);
 
-    for (let deltaY = 5; deltaY >= -9; deltaY -= 1) {
-      const y = baseY + deltaY;
       try {
-        const floor = dimension.getBlock({ x, y: y - 1, z });
-        const feet = dimension.getBlock({ x, y, z });
-        const head = dimension.getBlock({ x, y: y + 1, z });
+        if (!dimension.isChunkLoaded({ x, y: baseY, z })) continue;
 
-        if (
-          floor &&
-          floor.isSolid &&
-          !floor.isLiquid &&
-          feet &&
-          feet.isAir &&
-          !feet.isLiquid &&
-          head &&
-          head.isAir &&
-          !head.isLiquid
-        ) {
-          return { x: x + 0.5, y, z: z + 0.5 };
+        // Search a wider vertical range to handle uneven terrain.
+        for (let deltaY = 8; deltaY >= -16; deltaY -= 1) {
+          const y = baseY + deltaY;
+          const floor = dimension.getBlock({ x, y: y - 1, z });
+          const feet = dimension.getBlock({ x, y, z });
+          const head = dimension.getBlock({ x, y: y + 1, z });
+
+          // Tall grass, flowers and other passable plants are not air,
+          // but they are safe to spawn through. Only solid/liquid blocks
+          // should disqualify the body space.
+          if (
+            floor &&
+            floor.isSolid &&
+            !floor.isLiquid &&
+            feet &&
+            !feet.isSolid &&
+            !feet.isLiquid &&
+            head &&
+            !head.isSolid &&
+            !head.isLiquid
+          ) {
+            return { x: x + 0.5, y, z: z + 0.5 };
+          }
         }
       } catch {
         // Ignore unloaded or out-of-bounds candidate blocks and try another spot.
@@ -148,16 +157,20 @@ function createEntityState() {
   };
 }
 
+let lastSpawnFailureReason = "unknown";
+
 function createSighting(player) {
   const dimension = player.dimension;
 
   try {
     if (dimension.getEntities({ type: ENTITY_ID }).length > 0) {
+      lastSpawnFailureReason = "already_exists";
       return false;
     }
 
-    const spawnAt = findSafeSpawn(player, 24, 32);
+    const spawnAt = findSafeSpawn(player, 12, 24);
     if (!spawnAt) {
+      lastSpawnFailureReason = "no_safe_position";
       console.warn("[The Imitator] No safe loaded spawn position was found.");
       return false;
     }
@@ -167,10 +180,12 @@ function createSighting(player) {
     entity.addTag("eouser_imitator");
     entity.addTag("eouser_watching");
     entityStates.set(entity.id, createEntityState());
+    lastSpawnFailureReason = "none";
 
     // The first appearance is deliberately quiet: no reveal and no chase.
     return true;
   } catch (error) {
+    lastSpawnFailureReason = "spawn_error: " + String(error);
     console.warn("[The Imitator] Spawn failed: " + error);
     return false;
   }
@@ -394,7 +409,11 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
       player.sendMessage(
         created
           ? "§8Você sente que não está sozinho..."
-          : "§cNão foi possível criar uma aparição. Verifique se já existe uma entidade ou tente em uma área carregada."
+          : lastSpawnFailureReason === "already_exists"
+            ? "§eJá existe uma aparição ativa neste mundo. Use /scriptevent eouser:clear para removê-la."
+            : lastSpawnFailureReason === "no_safe_position"
+              ? "§cNão achei um espaço livre por perto. Ande alguns blocos para uma área aberta e tente novamente."
+              : "§cFalha ao criar a entidade: " + lastSpawnFailureReason
       );
       break;
     }

@@ -1,14 +1,24 @@
 use mod_api::{
-    BlockEntityDrawContext, Command, CommandSource, CubeFace, EntityRenderState,
-    EntityRenderer, Flow, Hooks, RegisterCommandsEvent, RegisterEntityRenderersEvent,
-    Registrar, RegistrationContext, RunModCommandEvent, ServerHost, ServerTickEvent,
-    ServerTickPhase, Text,
+    BlockEntityDrawContext, ClientHost, ClientTickPostEvent, Command, CommandSource,
+    CubeFace, EntityRenderState, EntityRenderer, Flow, Hooks, RegisterCommandsEvent,
+    RegisterEntityRenderersEvent, Registrar, RegistrationContext, RunModCommandEvent,
+    ServerHost, ServerTickEvent, ServerTickPhase, Text,
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 const WATCHER: &str = "the_imitator:watcher";
 const IMITATOR: &str = "the_imitator:imitator";
+
+#[derive(Clone)]
+struct LocalDisguiseSkin {
+    texture: String,
+    slim: bool,
+    show_hat: bool,
+}
+
+// Filled from Horizon's client skin list; the entity renderer itself has no ClientHost.
+static LOCAL_DISGUISE_SKIN: Mutex<Option<LocalDisguiseSkin>> = Mutex::new(None);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase { Waiting, Watching, Stalking, Chasing }
@@ -226,8 +236,139 @@ impl Hooks for TheImitator {
         }
     }
 
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        // Match the local player's UUID against the same resolved skin list used by the Tab overlay.
+        let current = host.local_player().and_then(|player| {
+            let uuid = player.uuid();
+            host.client_session().client_player_skins()
+                .and_then(|skins| skins.entries.into_iter().find(|entry| entry.uuid == uuid))
+        }).map(|skin| LocalDisguiseSkin {
+            texture: skin.skin,
+            slim: skin.slim,
+            show_hat: skin.show_hat,
+        });
+        *LOCAL_DISGUISE_SKIN.lock().unwrap() = current;
+    }
+
     fn register_entity_renderers(&self, _context: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
+        event.renderers.register(WATCHER.into(), Arc::new(WatcherRenderer));
         event.renderers.register(IMITATOR.into(), Arc::new(ImitatorRenderer));
+    }
+}
+
+// Each CubeFace uses the player's real 64x64 skin atlas sprite. UV inputs below are pixels;
+// Horizon's model-draw API measures UVs in 16-texel units, so convert pixels by /4.
+fn skin_faces<'a>(sprite: &'a str, uv: [[f32; 4]; 6]) -> [Option<CubeFace<'a>>; 6] {
+    std::array::from_fn(|i| Some(CubeFace::new(sprite).with_uv(uv[i].map(|v| v / 4.0))))
+}
+
+fn skin_box(
+    draw: &mut dyn BlockEntityDrawContext,
+    sprite: &str,
+    from: [f32; 3],
+    to: [f32; 3],
+    uv: [[f32; 4]; 6],
+) {
+    let _ = draw.cube(from, to, skin_faces(sprite, uv), 0xFFFFFF);
+}
+
+const HEAD_UV: [[f32; 4]; 6] = [
+    [16.0, 8.0, 24.0, 16.0], // down
+    [8.0, 0.0, 16.0, 8.0],   // up
+    [8.0, 8.0, 16.0, 16.0],  // front
+    [24.0, 8.0, 32.0, 16.0], // back
+    [0.0, 8.0, 8.0, 16.0],   // left
+    [16.0, 8.0, 24.0, 16.0], // right
+];
+const HEAD_HAT_UV: [[f32; 4]; 6] = [
+    [48.0, 8.0, 56.0, 16.0],
+    [40.0, 0.0, 48.0, 8.0],
+    [40.0, 8.0, 48.0, 16.0],
+    [56.0, 8.0, 64.0, 16.0],
+    [32.0, 8.0, 40.0, 16.0],
+    [48.0, 8.0, 56.0, 16.0],
+];
+const BODY_UV: [[f32; 4]; 6] = [
+    [28.0, 28.0, 36.0, 32.0],
+    [20.0, 16.0, 28.0, 20.0],
+    [20.0, 20.0, 28.0, 32.0],
+    [32.0, 20.0, 40.0, 32.0],
+    [16.0, 20.0, 20.0, 32.0],
+    [28.0, 20.0, 32.0, 32.0],
+];
+const RIGHT_ARM_UV: [[f32; 4]; 6] = [
+    [44.0, 28.0, 48.0, 32.0],
+    [44.0, 16.0, 48.0, 20.0],
+    [44.0, 20.0, 48.0, 32.0],
+    [52.0, 20.0, 56.0, 32.0],
+    [40.0, 20.0, 44.0, 32.0],
+    [48.0, 20.0, 52.0, 32.0],
+];
+const LEFT_ARM_UV: [[f32; 4]; 6] = [
+    [36.0, 60.0, 40.0, 64.0],
+    [36.0, 48.0, 40.0, 52.0],
+    [36.0, 52.0, 40.0, 64.0],
+    [44.0, 52.0, 48.0, 64.0],
+    [32.0, 52.0, 36.0, 64.0],
+    [40.0, 52.0, 44.0, 64.0],
+];
+const RIGHT_LEG_UV: [[f32; 4]; 6] = [
+    [4.0, 28.0, 8.0, 32.0],
+    [4.0, 16.0, 8.0, 20.0],
+    [4.0, 20.0, 8.0, 32.0],
+    [12.0, 20.0, 16.0, 32.0],
+    [0.0, 20.0, 4.0, 32.0],
+    [8.0, 20.0, 12.0, 32.0],
+];
+const LEFT_LEG_UV: [[f32; 4]; 6] = [
+    [20.0, 60.0, 24.0, 64.0],
+    [20.0, 48.0, 24.0, 52.0],
+    [20.0, 52.0, 24.0, 64.0],
+    [28.0, 52.0, 32.0, 64.0],
+    [16.0, 52.0, 20.0, 64.0],
+    [24.0, 52.0, 28.0, 64.0],
+];
+
+struct WatcherRenderer;
+impl EntityRenderer for WatcherRenderer {
+    fn submit(&self, entity: &EntityRenderState, draw: &mut dyn BlockEntityDrawContext) -> Result<(), String> {
+        let skin = LOCAL_DISGUISE_SKIN.lock().unwrap().clone().unwrap_or(LocalDisguiseSkin {
+            texture: "entity/player/wide/steve".to_owned(),
+            slim: false,
+            show_hat: true,
+        });
+        let sprite = skin.texture.as_str();
+        let arm_width = if skin.slim { 3.0 } else { 4.0 };
+        draw.rotate_about([0.0, 1.0, 0.0], -entity.yaw, [0.0; 3]);
+        let gait = entity.living.map(|v| (v.walk_animation_pos * 0.7).sin() * 2.0).unwrap_or(0.0);
+
+        skin_box(draw, sprite, [-4.0, 24.0, -4.0], [4.0, 32.0, 4.0], HEAD_UV);
+        skin_box(draw, sprite, [-4.0, 12.0, -2.0], [4.0, 24.0, 2.0], BODY_UV);
+
+        draw.push();
+        draw.rotate_about([0.0, 0.0, 1.0], gait, [-4.0, 24.0, 0.0]);
+        skin_box(draw, sprite, [-4.0 - arm_width, 12.0, -2.0], [-4.0, 24.0, 2.0], RIGHT_ARM_UV);
+        draw.pop();
+
+        draw.push();
+        draw.rotate_about([0.0, 0.0, 1.0], -gait, [4.0, 24.0, 0.0]);
+        skin_box(draw, sprite, [4.0, 12.0, -2.0], [4.0 + arm_width, 24.0, 2.0], LEFT_ARM_UV);
+        draw.pop();
+
+        draw.push();
+        draw.rotate_about([1.0, 0.0, 0.0], -gait, [-2.0, 12.0, 0.0]);
+        skin_box(draw, sprite, [-4.0, 0.0, -2.0], [0.0, 12.0, 2.0], RIGHT_LEG_UV);
+        draw.pop();
+
+        draw.push();
+        draw.rotate_about([1.0, 0.0, 0.0], gait, [2.0, 12.0, 0.0]);
+        skin_box(draw, sprite, [0.0, 0.0, -2.0], [4.0, 12.0, 2.0], LEFT_LEG_UV);
+        draw.pop();
+
+        if skin.show_hat {
+            skin_box(draw, sprite, [-4.25, 24.0, -4.25], [4.25, 32.25, 4.25], HEAD_HAT_UV);
+        }
+        Ok(())
     }
 }
 

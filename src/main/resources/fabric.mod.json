@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "The Imitator",
   "description": "A slow-burn Minecraft Java horror encounter by EoUser.",
-  "authors": ["EoUser"],
+  "authors": [
+    "EoUser"
+  ],
   "contact": {
     "sources": "https://github.com/EoUserMan/The-Imitator"
   },
@@ -13,6 +15,9 @@
   "entrypoints": {
     "main": [
       "br.com.eouser.theimitator.TheImitatorMod"
+    ],
+    "client": [
+      "br.com.eouser.theimitator.client.TheImitatorClient"
     ]
   },
   "depends": {

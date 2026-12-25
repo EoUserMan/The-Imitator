@@ -26,6 +26,9 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
+      - name: Generate custom Imitator texture
+        run: python3 tools/generate_imitator_texture.py
+
       - name: Build Fabric mod
         run: gradle build --no-daemon
 

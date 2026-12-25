@@ -40,6 +40,30 @@ jobs:
         working-directory: horizon
         run: cargo horizon-mod build --wasm
 
+      - name: Normalize Horizon manifest for mobile importer
+        working-directory: horizon
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import os, re, tempfile
+          for package in Path("target/horizon-mod").glob("*.hmod"):
+              with ZipFile(package, "r") as source:
+                  entries = [(item, source.read(item)) for item in source.infolist()]
+              fixed = []
+              for item, data in entries:
+                  if item.filename == "horizon-mod.toml":
+                      manifest = data.decode("utf-8")
+                      manifest = re.sub(r"(?m)^\\[wasm\\]\\s*\\n(?:^(?!\\[).*(?:\\n|$))*", "", manifest).rstrip() + "\\n"
+                      data = manifest.encode("utf-8")
+                  fixed.append((item, data))
+              tmp = package.with_suffix(".hmod.tmp")
+              with ZipFile(tmp, "w", ZIP_DEFLATED) as target:
+                  for item, data in fixed:
+                      target.writestr(item, data)
+              os.replace(tmp, package)
+          PY
+
       - name: Upload Horizon mod
         uses: actions/upload-artifact@v4
         with:

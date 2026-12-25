@@ -3,11 +3,19 @@ import { world, system } from "@minecraft/server";
 const ENTITY_ID = "eouser:imitator";
 const DIMENSION_IDS = ["overworld", "nether", "the_end"];
 const TICKS_PER_SECOND = 20;
+
 const FIRST_SIGHTING_SECONDS = 60;
-const NEXT_SIGHTING_MIN = 90;
-const NEXT_SIGHTING_MAX = 145;
-const ENTITY_LIFETIME_SECONDS = 240;
+const NEXT_SIGHTING_MIN = 100;
+const NEXT_SIGHTING_MAX = 155;
+const ENTITY_LIFETIME_SECONDS = 300;
 const ENTITY_MAX_DISTANCE = 68;
+
+const WATCHING_MIN_SECONDS = 30;
+const WATCHING_MAX_SECONDS = 45;
+const STALKING_MIN_SECONDS = 95;
+const STALKING_MAX_SECONDS = 125;
+const SHADOW_STEP_MIN_SECONDS = 18;
+const SHADOW_STEP_MAX_SECONDS = 28;
 
 const playerTimers = new Map();
 const entityStates = new Map();
@@ -36,7 +44,7 @@ function getDimensions() {
   }).filter(Boolean);
 }
 
-function findSafeSpawn(player) {
+function findSafeSpawn(player, minDistance = 24, maxDistance = 32) {
   const dimension = player.dimension;
   const view = player.getViewDirection();
   const flatLength = Math.sqrt(view.x * view.x + view.z * view.z) || 1;
@@ -44,7 +52,7 @@ function findSafeSpawn(player) {
   const backZ = -view.z / flatLength;
   const sideX = -backZ;
   const sideZ = backX;
-  const distance = randomInt(14, 20);
+  const distance = randomInt(minDistance, maxDistance);
   const offsets = [0, 4, -4, 7, -7];
   const baseY = Math.floor(player.location.y);
 
@@ -83,6 +91,30 @@ function findSafeSpawn(player) {
   return undefined;
 }
 
+function isPlayerLookingAt(player, entity) {
+  const view = player.getViewDirection();
+  const toEntity = {
+    x: entity.location.x - player.location.x,
+    y: entity.location.y + 1 - player.location.y,
+    z: entity.location.z - player.location.z
+  };
+  const length = Math.sqrt(
+    toEntity.x * toEntity.x +
+    toEntity.y * toEntity.y +
+    toEntity.z * toEntity.z
+  );
+
+  if (length === 0) return true;
+
+  const dot = (
+    view.x * toEntity.x +
+    view.y * toEntity.y +
+    view.z * toEntity.z
+  ) / length;
+
+  return dot > 0.78;
+}
+
 function playPlayerCue(player, soundId, location, volume, pitch) {
   try {
     player.playSound(soundId, {
@@ -95,6 +127,27 @@ function playPlayerCue(player, soundId, location, volume, pitch) {
   }
 }
 
+function createEntityState() {
+  const watchingEndsAt = elapsedSeconds + randomInt(
+    WATCHING_MIN_SECONDS,
+    WATCHING_MAX_SECONDS
+  );
+
+  return {
+    bornAt: elapsedSeconds,
+    watchingEndsAt,
+    pursuitAt: watchingEndsAt + randomInt(
+      STALKING_MIN_SECONDS,
+      STALKING_MAX_SECONDS
+    ),
+    nextShadowStepAt: watchingEndsAt + randomInt(12, 20),
+    nextWhisperAt: watchingEndsAt + randomInt(18, 28),
+    nextScareAt: elapsedSeconds + 8,
+    phase: "watching",
+    awakened: false
+  };
+}
+
 function createSighting(player) {
   const dimension = player.dimension;
 
@@ -103,7 +156,7 @@ function createSighting(player) {
       return false;
     }
 
-    const spawnAt = findSafeSpawn(player);
+    const spawnAt = findSafeSpawn(player, 24, 32);
     if (!spawnAt) {
       console.warn("[The Imitator] No safe loaded spawn position was found.");
       return false;
@@ -113,16 +166,9 @@ function createSighting(player) {
     entity.nameTag = "Steve";
     entity.addTag("eouser_imitator");
     entity.addTag("eouser_watching");
+    entityStates.set(entity.id, createEntityState());
 
-    entityStates.set(entity.id, {
-      bornAt: elapsedSeconds,
-      awakenAt: elapsedSeconds + 9,
-      nextWhisperAt: elapsedSeconds + 18,
-      nextScareAt: elapsedSeconds + 24,
-      awakened: false
-    });
-
-    playPlayerCue(player, "ambient.cave", spawnAt, 0.55, 0.65);
+    // The first appearance is deliberately quiet: no reveal and no chase.
     return true;
   } catch (error) {
     console.warn("[The Imitator] Spawn failed: " + error);
@@ -130,18 +176,56 @@ function createSighting(player) {
   }
 }
 
-function awaken(entity, state, player) {
+function startPursuit(entity, state, player) {
   if (state.awakened) return;
 
   try {
     entity.triggerEvent("eouser:awaken");
     entity.nameTag = "";
     entity.removeTag("eouser_watching");
+    entity.removeTag("eouser_stalking");
     entity.addTag("eouser_awake");
     state.awakened = true;
-    playPlayerCue(player, "mob.warden.heartbeat", entity.location, 0.65, 0.65);
+    state.phase = "pursuit";
+    playPlayerCue(player, "mob.warden.heartbeat", entity.location, 0.75, 0.65);
   } catch (error) {
-    console.warn("[The Imitator] Could not awaken entity: " + error);
+    console.warn("[The Imitator] Could not start pursuit: " + error);
+  }
+}
+
+function tryShadowStep(entity, state, player, distance) {
+  if (
+    state.phase !== "stalking" ||
+    distance < 34 ||
+    elapsedSeconds < state.nextShadowStepAt
+  ) {
+    return;
+  }
+
+  // It only changes position while outside the player's view.
+  if (isPlayerLookingAt(player, entity)) {
+    state.nextShadowStepAt = elapsedSeconds + 3;
+    return;
+  }
+
+  const nextPosition = findSafeSpawn(player, 24, 30);
+  if (!nextPosition) {
+    state.nextShadowStepAt = elapsedSeconds + 8;
+    return;
+  }
+
+  try {
+    entity.teleport(nextPosition, {
+      facingLocation: player.location,
+      checkForBlocks: true
+    });
+    state.nextShadowStepAt = elapsedSeconds + randomInt(
+      SHADOW_STEP_MIN_SECONDS,
+      SHADOW_STEP_MAX_SECONDS
+    );
+  } catch (error) {
+    state.nextShadowStepAt = elapsedSeconds + 10;
+    console.warn("[The Imitator] Shadow step failed: " + error);
   }
 }
 
@@ -189,14 +273,10 @@ function updateEntities() {
       try {
         let state = entityStates.get(entity.id);
         if (!state) {
-          entity.nameTag = "Steve";
-          state = {
-            bornAt: elapsedSeconds,
-            awakenAt: elapsedSeconds + 7,
-            nextWhisperAt: elapsedSeconds + 18,
-            nextScareAt: elapsedSeconds + 22,
-            awakened: entity.hasTag("eouser_awake")
-          };
+          entity.nameTag = entity.hasTag("eouser_awake") ? "" : "Steve";
+          state = createEntityState();
+          state.awakened = entity.hasTag("eouser_awake");
+          state.phase = state.awakened ? "pursuit" : "watching";
           entityStates.set(entity.id, state);
         }
 
@@ -209,16 +289,29 @@ function updateEntities() {
 
         const distance = Math.sqrt(distanceSquared(entity.location, player.location));
 
-        if (!state.awakened && (elapsedSeconds >= state.awakenAt || distance < 12)) {
-          awaken(entity, state, player);
+        if (!state.awakened) {
+          if (elapsedSeconds >= state.watchingEndsAt && state.phase === "watching") {
+            state.phase = "stalking";
+            entity.removeTag("eouser_watching");
+            entity.addTag("eouser_stalking");
+          }
+
+          if (state.phase === "stalking") {
+            tryShadowStep(entity, state, player, distance);
+
+            if (distance < 27 && elapsedSeconds >= state.nextWhisperAt) {
+              playPlayerCue(player, "ambient.cave", entity.location, 0.38, 0.72);
+              state.nextWhisperAt = elapsedSeconds + randomInt(24, 38);
+            }
+          }
+
+          // Proximity alone never starts the chase. The full stalking phase must finish.
+          if (elapsedSeconds >= state.pursuitAt && distance <= 48) {
+            startPursuit(entity, state, player);
+          }
         }
 
-        if (distance < 24 && elapsedSeconds >= state.nextWhisperAt) {
-          playPlayerCue(player, "ambient.cave", entity.location, 0.45, 0.7);
-          state.nextWhisperAt = elapsedSeconds + randomInt(24, 38);
-        }
-
-        if (distance < 5 && elapsedSeconds >= state.nextScareAt) {
+        if (state.awakened && distance < 5 && elapsedSeconds >= state.nextScareAt) {
           try {
             player.addEffect("darkness", 28, { showParticles: false });
           } catch (error) {
@@ -266,6 +359,18 @@ function getCommandPlayer(event) {
   return world.getAllPlayers()[0];
 }
 
+function getActiveEntity() {
+  for (const dimension of getDimensions()) {
+    try {
+      const entities = dimension.getEntities({ type: ENTITY_ID });
+      if (entities.length > 0) return entities[0];
+    } catch {
+      // Continue to the next dimension.
+    }
+  }
+  return undefined;
+}
+
 system.afterEvents.scriptEventReceive.subscribe((event) => {
   if (!event.id.startsWith("eouser:")) return;
 
@@ -275,7 +380,9 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
   switch (event.id) {
     case "eouser:help":
       player.sendMessage("§cThe Imitator §7— comandos:");
-      player.sendMessage("§f/scriptevent eouser:spawn §7— aparição imediata");
+      player.sendMessage("§f/scriptevent eouser:spawn §7— iniciar uma aparição");
+      player.sendMessage("§f/scriptevent eouser:status §7— consultar a fase atual");
+      player.sendMessage("§f/scriptevent eouser:pursue §7— forçar perseguição (teste)");
       player.sendMessage("§f/scriptevent eouser:clear §7— remover a entidade");
       player.sendMessage("§f/scriptevent eouser:pause §7— pausar aparições automáticas");
       player.sendMessage("§f/scriptevent eouser:resume §7— retomar aparições");
@@ -289,6 +396,34 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
           ? "§8Você sente que não está sozinho..."
           : "§cNão foi possível criar uma aparição. Verifique se já existe uma entidade ou tente em uma área carregada."
       );
+      break;
+    }
+
+    case "eouser:status": {
+      const entity = getActiveEntity();
+      if (!entity) {
+        player.sendMessage("§7Nenhuma aparição ativa.");
+        break;
+      }
+      const state = entityStates.get(entity.id);
+      const phase = state ? state.phase : "watching";
+      player.sendMessage("§8The Imitator — fase atual: §f" + phase);
+      break;
+    }
+
+    case "eouser:pursue": {
+      const entity = getActiveEntity();
+      if (!entity) {
+        player.sendMessage("§cNenhuma entidade ativa. Use eouser:spawn primeiro.");
+        break;
+      }
+      const state = entityStates.get(entity.id);
+      if (!state) {
+        player.sendMessage("§cEstado da entidade ainda não foi inicializado. Tente novamente.");
+        break;
+      }
+      startPursuit(entity, state, player);
+      player.sendMessage("§cModo de perseguição ativado para teste.");
       break;
     }
 

@@ -1,0 +1,49 @@
+name: Build The Imitator - Horizon WASM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "horizon/**"
+      - "tools/generate_imitator_texture.py"
+      - ".github/workflows/build-horizon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Generate Imitator texture
+        run: |
+          python tools/generate_imitator_texture.py
+          mkdir -p horizon/assets/the_imitator/textures/entity
+          cp src/main/resources/assets/the_imitator/textures/entity/imitator.png horizon/assets/the_imitator/textures/entity/imitator.png
+
+      - name: Install the pinned Horizon mod tool
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev 8c402229c92778294e2a729623355f8427372a3c cargo-horizon-mod
+
+      - name: Build Horizon WASM mod
+        working-directory: horizon
+        run: cargo horizon-mod build --wasm
+
+      - name: Upload Horizon mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Imitator-Horizon-hmod
+          path: horizon/target/horizon-mod/*.hmod
+          if-no-files-found: error
+          retention-days: 90

@@ -62,7 +62,7 @@ jobs:
                               skipping_wasm = stripped == "[wasm]"
                           if not skipping_wasm:
                               output.append(line)
-                      data = ("\\n".join(output).rstrip() + "\\n").encode("utf-8")
+                      data = ("\n".join(output).rstrip() + "\n").encode("utf-8")
                   fixed.append((item, data))
               tmp = package.with_suffix(".hmod.tmp")
               with ZipFile(tmp, "w", ZIP_DEFLATED) as target:

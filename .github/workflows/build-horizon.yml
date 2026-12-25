@@ -34,7 +34,7 @@ jobs:
           cp src/main/resources/assets/the_imitator/textures/entity/imitator.png horizon/assets/the_imitator/textures/entity/imitator.png
 
       - name: Install the pinned Horizon mod tool
-        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev b1a250be1c4a0d0ca2e76edebbcd58ce1b7d33c3 cargo-horizon-mod
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev e2df19eb7e7dd524fc0d4c9c281fc1c5d5d543ed cargo-horizon-mod
 
       - name: Build Horizon WASM mod
         working-directory: horizon

@@ -17,6 +17,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import br.com.eouser.theimitator.entity.ImitatorEntity;
+import br.com.eouser.theimitator.entity.ModEntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
@@ -44,6 +46,7 @@ public final class TheImitatorMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModEntityTypes.initialize();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 registerCommands(dispatcher));
         ServerTickEvents.END_SERVER_TICK.register(TheImitatorMod::tick);
@@ -145,7 +148,7 @@ public final class TheImitatorMod implements ModInitializer {
         BlockPos spawnPos = findSafePosition(level, player, 12, 24);
         if (spawnPos == null) return false;
 
-        Zombie imitator = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+        ImitatorEntity imitator = ModEntityTypes.IMITATOR.create(level, EntitySpawnReason.TRIGGERED);
         if (imitator == null) return false;
 
         imitator.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
@@ -247,7 +250,7 @@ public final class TheImitatorMod implements ModInitializer {
 
     private static void updateEncounter(MinecraftServer server, Encounter encounter) {
         ServerPlayer player = server.getPlayerList().getPlayer(encounter.playerId);
-        Zombie entity = encounter.entity;
+        ImitatorEntity entity = encounter.entity;
 
         if (player == null || !entity.isAlive()
                 || serverTicks - encounter.bornAt > ENTITY_LIFETIME_TICKS) {
@@ -300,7 +303,7 @@ public final class TheImitatorMod implements ModInitializer {
         if (player != null) encounter.entity.setTarget(player);
     }
 
-    private static boolean isPlayerLookingAt(ServerPlayer player, Zombie entity) {
+    private static boolean isPlayerLookingAt(ServerPlayer player, ImitatorEntity entity) {
         Vec3 view = player.getLookAngle();
         Vec3 toward = new Vec3(entity.getX() - player.getX(),
                 entity.getEyeY() - player.getEyeY(),
@@ -329,7 +332,7 @@ public final class TheImitatorMod implements ModInitializer {
     private static final class Encounter {
         private final UUID playerId;
         private final ServerLevel level;
-        private final Zombie entity;
+        private final ImitatorEntity entity;
         private final long bornAt;
         private final long watchingEndsAt;
         private final long pursuitAt;
@@ -339,7 +342,7 @@ public final class TheImitatorMod implements ModInitializer {
         private String phase = "watching";
         private boolean revealed;
 
-        private Encounter(UUID playerId, ServerLevel level, Zombie entity, long now) {
+        private Encounter(UUID playerId, ServerLevel level, ImitatorEntity entity, long now) {
             this.playerId = playerId;
             this.level = level;
             this.entity = entity;

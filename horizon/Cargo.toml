@@ -8,6 +8,6 @@ publish = false
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
 
 [package.metadata.horizon]
-sdk = "b1a250be1c4a0d0ca2e76edebbcd58ce1b7d33c3"
+sdk = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 
 [workspace]

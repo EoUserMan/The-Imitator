@@ -1,4 +1,4 @@
-name: Build The Imitator - Bedrock
+name: Build The Imitator - Java Fabric
 
 on:
   push:
@@ -15,21 +15,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
         with:
-          node-version: "20"
+          distribution: temurin
+          java-version: "25"
 
-      - name: Check JavaScript module syntax
-        run: node --input-type=module --check < bedrock/The-Imitator-BP/scripts/main.js
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
 
-      - name: Validate packs and create .mcaddon
-        run: python tools/validate_and_package.py
+      - name: Build Fabric mod
+        run: gradle build --no-daemon
 
-      - name: Upload Minecraft Bedrock add-on
+      - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: The-Imitator-Bedrock
-          path: build/The-Imitator-Bedrock.mcaddon
+          name: The-Imitator-Fabric-Java
+          path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 90

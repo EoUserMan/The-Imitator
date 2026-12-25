@@ -12,13 +12,13 @@ A separate Horizon `.hmod` implementation for the modern Rust/WASM-based Horizon
 
 ## Encounter
 
-The automatic encounter waits about 60 seconds, places a silent wandering-trader-based watcher behind the player and labels it Steve, moves the watcher during stalking, then replaces it with the custom Imitator entity. The chase lasts up to five minutes. The first appearance sets midnight and clear weather; a distant flash particle and thunder sound simulate a lightning strike without spawning a damaging lightning entity.
+The automatic encounter waits 30 seconds (600 server ticks), places a silent wandering-trader-based watcher behind the player and labels it Steve, moves the watcher during stalking, then replaces it with the custom Imitator entity. The chase lasts up to five minutes. The first appearance sets midnight and clear weather; a distant flash particle and thunder sound simulate a lightning strike without spawning a damaging lightning entity.
 
 The pursuing Imitator is a zombie-based living entity with increased health and movement speed. Its renderer replaces the vanilla zombie model with a tall, narrow custom silhouette.
 
 ## Important visual limitation
 
-The watcher is a silent wandering-trader-based humanoid named Steve. Horizon's content-defined living entity types cannot directly inherit the local player's exact skin as a player clone, so this first Horizon port does **not** copy the active player's skin. The revealed Imitator uses the custom renderer and texture.
+The watcher is a silent wandering-trader-based humanoid named Steve. This build does **not** copy the active player's exact skin yet: the pinned public Horizon mod API does not expose the local player's skin texture together with a way to apply that runtime texture to this custom mob renderer. The API gap is tracked upstream in [Horizon issue #15865](https://github.com/horizon-rust/horizon/issues/15865). The revealed Imitator uses the custom renderer and texture.
 
 ## Build
 

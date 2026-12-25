@@ -1,57 +1,59 @@
-# The Imitator — Minecraft Bedrock
+# The Imitator — Minecraft Java Edition
 
-**A horror add-on by EoUser. Brazilian project.**
+**A horror mod by EoUser. Brazilian project.**
 
-The Imitator is an original Minecraft Bedrock horror experience inspired by the creature concept from the original Among Us project. It first appears as a distant Steve-like stranger, watches the player, quietly changes position when unseen, then reveals its corrupted form and hunts.
+The active project is now a **Java Edition Fabric mod** for Minecraft **26.3**. The previous Bedrock add-on sources remain in the `bedrock/` folder as an archive and are no longer part of the active build.
 
-## Behavior progression
+## Horror progression
 
-1. **Watching:** The first appearance is 24–32 blocks behind the player. It remains disguised as Steve and does not attack.
-2. **Stalking:** After roughly 30–45 seconds, it may quietly reposition behind the player when it is outside the player's view. It stays disguised and may create distant ambient cues.
-3. **Pursuit:** Only after the stalking phase (at least about 2 minutes after the sighting) can it reveal its corrupted form and activate its chase AI. Getting close during the first two phases does not trigger the chase.
+1. **First sighting:** about 60 seconds after entering the world, the Imitator can appear behind the player.
+2. **Watching:** it stays still and keeps the name `Steve` for 30–45 seconds.
+3. **Stalking:** it can silently reposition when the player is not looking at it. Distant cave ambience may play.
+4. **Pursuit:** after a further 95–125 seconds, it reveals itself and activates its zombie AI when the player is within range.
 
-The timing is randomized so every encounter is not identical. The creature eventually disappears if the encounter runs too long.
+At the first appearance, the Overworld changes to night, the weather is cleared, and a visual-only lightning bolt strikes at a random nearby location away from the player. This effect does not intentionally damage the player or set blocks on fire.
 
-## Features in this build
-- A custom humanoid model with a Steve-style disguise and a corrupted reveal form.
-- A synced entity property switches the appearance only when pursuit starts.
-- Idle and walking animations.
-- A scripted director that schedules distant sightings and checks safe positions in loaded chunks.
-- A hidden shadow-step that only runs when the creature is outside the player's view.
-- Behavior Pack AI remains still during watching and stalking, then targets and pursues players.
-- Ambient cues during stalking and short Darkness effects only at close range during pursuit.
-- Test commands for spawning, checking the current phase, forcing pursuit, pausing, resuming and cleanup.
-- GitHub Actions validation and packaging into an importable `.mcaddon`.
+The timing is randomized. Encounters end after five minutes.
+
+## Commands
+
+- `/imitator spawn` — spawn an immediate watching encounter.
+- `/imitator status` — show the current phase.
+- `/imitator pursue` — force the reveal and chase for testing.
+- `/imitator clear` — remove your active encounter.
+- `/imitator pause` — pause your automatic sightings.
+- `/imitator resume` — resume automatic sightings.
+- `/imitator reset` — clear your encounter and schedule a new sighting soon.
+
+Commands require cheats/operator permission in single-player or on a server.
 
 ## Build
-Every push to `main` starts the **Build The Imitator - Bedrock** workflow. You can also start it manually from the Actions tab.
 
-Download the artifact named **The-Imitator-Bedrock**. It contains `The-Imitator-Bedrock.mcaddon`.
+The active Java project uses:
+- Minecraft Java Edition 26.3
+- Java 25
+- Fabric Loader 0.20.1
+- Fabric API 0.170.0+26.3
+- Gradle 9.6.0 and Fabric Loom 1.17
+
+Pushes to `main` start **Build The Imitator - Java Fabric**. Download the artifact named **The-Imitator-Fabric-Java**; it contains the compiled mod JAR.
 
 ## Install
-1. Download the `The-Imitator-Bedrock` artifact from the latest successful workflow.
-2. Extract the artifact ZIP and open `The-Imitator-Bedrock.mcaddon` with Minecraft.
-3. Create a test world. Enable both **The Imitator BP** and **The Imitator RP** in the world’s pack settings.
-4. Enable cheats for the test commands. Automatic sightings work without commands after both packs are active.
-5. Enter the world. The first automatic sighting is scheduled roughly one minute after the player joins.
 
-## Test commands
-With cheats enabled, use these commands in the world:
+Install the matching Fabric Loader and Fabric API for Minecraft 26.3, then put the JAR in the instance's `mods` folder. Back up worlds before testing mods.
 
-- `/scriptevent eouser:help` — show the available commands.
-- `/scriptevent eouser:spawn` — request an immediate watching encounter.
-- `/scriptevent eouser:status` — show whether the entity is watching, stalking or in pursuit.
-- `/scriptevent eouser:pursue` — force the reveal and chase immediately (testing only).
-- `/scriptevent eouser:clear` — remove The Imitator from loaded dimensions.
-- `/scriptevent eouser:pause` — pause automatic sightings.
-- `/scriptevent eouser:resume` — resume automatic sightings.
-- `/scriptevent eouser:reset` — clear the creature and schedule a new early sighting.
+## Horizon Android compatibility
 
-## Compatibility
-The behavior pack uses stable `@minecraft/server` 1.17.0 and declares Minecraft Bedrock 1.21.60 as its minimum engine version. Newer versions may continue to support it, but the exact release/device still needs an in-game test.
+**This Fabric JAR does not run in the current Horizon Android client.** Horizon's own documentation says it does not include the Java runtime required by Fabric/NeoForge JAR mods. Horizon supports its own `.hmod` formats instead. This repository's Java/Fabric build is for a standard Minecraft Java + Fabric environment, not Horizon Android.
 
-## Skin imitation limitation
-The disguise is a generic Steve-style skin, not a live copy of the current player's custom skin. The add-on changes from its generic disguise to its corrupted texture using a client-synced entity property.
+Sources:
+- [Horizon mod installation documentation](https://github.com/MocLG/horizon-android/blob/main/docs/modding/src/start/installing.md)
+- [Fabric 26.3 release guidance](https://fabricmc.net/2026/09/15/263.html)
+
+## Current visual limitation
+
+The first Java prototype currently uses a vanilla Zombie entity with the visible name `Steve` while it watches. Its AI is held still during the watching/stalking phases and activated for pursuit. A true player-model disguise and custom corrupted model/texture still need a dedicated renderer and assets; the current prototype does not copy the player's custom skin.
 
 ## Project
+
 Created by **EoUser**.

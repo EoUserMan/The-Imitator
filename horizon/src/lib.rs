@@ -195,7 +195,8 @@ impl Hooks for TheImitator {
                 state.ticks = state.ticks.saturating_add(1);
                 let tag = tag_for(uuid);
                 match state.phase {
-                    Phase::Waiting if state.ticks >= 1_200 => {
+                    // 30 seconds at 20 server ticks per second.
+                    Phase::Waiting if state.ticks >= 600 => {
                         state.phase = Phase::Watching; state.ticks = 0;
                         actions.push(TickAction::SpawnWatcher(name, tag, uuid));
                     }

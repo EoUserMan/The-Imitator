@@ -16,9 +16,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -145,7 +145,7 @@ public final class TheImitatorMod implements ModInitializer {
         BlockPos spawnPos = findSafePosition(level, player, 12, 24);
         if (spawnPos == null) return false;
 
-        Zombie imitator = EntityType.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+        Zombie imitator = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
         if (imitator == null) return false;
 
         imitator.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
@@ -211,8 +211,11 @@ public final class TheImitatorMod implements ModInitializer {
     private static void arrivalAtmosphere(ServerLevel level, ServerPlayer player) {
         if (level.dimension() != Level.OVERWORLD) return;
 
-        level.setDayTime(18000L);
-        level.setWeatherParameters(12000, 0, false, false);
+        level.getServer().getCommands().performPrefixedCommand(
+                player.createCommandSourceStack().withLevel(level).withSuppressedOutput(),
+                "time set midnight"
+        );
+        level.getServer().setWeatherParameters(12000, 0, false, false);
 
         for (int attempt = 0; attempt < 12; attempt++) {
             double angle = Math.random() * Math.PI * 2.0;
@@ -227,7 +230,7 @@ public final class TheImitatorMod implements ModInitializer {
             if (level.getFluidState(strikePos.below()).isEmpty()
                     && !level.getBlockState(strikePos.below())
                     .getCollisionShape(level, strikePos.below()).isEmpty()) {
-                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+                LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
                 if (bolt != null) {
                     bolt.setVisualOnly(true);
                     bolt.setPos(x + 0.5, y, z + 0.5);
@@ -264,7 +267,7 @@ public final class TheImitatorMod implements ModInitializer {
             }
 
             if (distance < 27.0 && serverTicks >= encounter.nextWhisperAt) {
-                encounter.level.playSound(null, player.blockPosition(), SoundEvents.AMBIENT_CAVE,
+                encounter.level.playSound(null, player, SoundEvents.AMBIENT_CAVE,
                         SoundSource.AMBIENT, 0.45F, 0.72F);
                 encounter.nextWhisperAt = serverTicks + randomTicks(24, 38);
             }

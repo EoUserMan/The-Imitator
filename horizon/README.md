@@ -12,13 +12,13 @@ A separate Horizon `.hmod` implementation for the modern Rust/WASM-based Horizon
 
 ## Encounter
 
-The automatic encounter waits 30 seconds (600 server ticks), places a silent wandering-trader-based watcher behind the player and labels it Steve, moves the watcher during stalking, then replaces it with the custom Imitator entity. The chase lasts up to five minutes. The first appearance sets midnight and clear weather; a distant flash particle and thunder sound simulate a lightning strike without spawning a damaging lightning entity.
+The automatic encounter waits 30 seconds (600 server ticks), places a silent player-shaped watcher behind the player using the local player's currently resolved skin (including the slim/wide model and visible hat), moves the watcher during stalking, then replaces it with the custom Imitator entity. The chase lasts up to five minutes. The first appearance sets midnight and clear weather; a distant flash particle and thunder sound simulate a lightning strike without spawning a damaging lightning entity.
 
 The pursuing Imitator is a zombie-based living entity with increased health and movement speed. Its renderer replaces the vanilla zombie model with a tall, narrow custom silhouette.
 
 ## Important visual limitation
 
-The watcher is a silent wandering-trader-based humanoid named Steve. This build does **not** copy the active player's exact skin yet: the pinned public Horizon mod API does not expose the local player's skin texture together with a way to apply that runtime texture to this custom mob renderer. The API gap is tracked upstream in [Horizon issue #15865](https://github.com/horizon-rust/horizon/issues/15865). The revealed Imitator uses the custom renderer and texture.
+The watcher has a custom player-shaped renderer. It reads the local player's UUID and matches it to Horizon's `client_player_skins()` list, then uses that player's resolved `skins/<hash>` atlas sprite and slim/wide model. The Imitator revealed during the chase keeps its own custom renderer and texture. The mod uses the Horizon SDK revision that added the client player-skin read.
 
 ## Build
 
@@ -32,7 +32,7 @@ Copy the generated `the_imitator.hmod` to the Horizon instance's `horizon-mods` 
 
 Create a disposable creative world with cheats enabled. Try:
 
-- `/imitator spawn` — immediate watcher.
+- `/imitator spawn` — immediate watcher using your current skin.
 - `/imitator pursue` — immediate reveal and chase.
 - `/imitator status` — current encounter phase.
 - `/imitator clear` — remove entities for the player.

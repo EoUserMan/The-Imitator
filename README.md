@@ -42,9 +42,13 @@ Pushes to `main` start **Build The Imitator - Java Fabric**. Download the artifa
 
 Install the matching Fabric Loader and Fabric API for Minecraft 26.3, then put the JAR in the instance's `mods` folder. Back up worlds before testing mods.
 
-## Horizon Android compatibility
+## Horizon Android port
 
-**This Fabric JAR does not run in the current Horizon Android client.** Horizon's own documentation says it does not include the Java runtime required by Fabric/NeoForge JAR mods. Horizon supports its own `.hmod` formats instead. This repository's Java/Fabric build is for a standard Minecraft Java + Fabric environment, not Horizon Android.
+A separate Horizon implementation now lives in `horizon/`. It uses the Horizon `.hmod` package format and a pinned Horizon WASM SDK; it does not replace the Java/Fabric build above. GitHub Actions builds it through **Build The Imitator - Horizon WASM** and uploads the `The-Imitator-Horizon-hmod` artifact. Install that `.hmod` in Horizon's `horizon-mods` folder, not the Fabric `mods` folder.
+
+The Horizon port includes the automatic watcher/stalking/chase sequence, the `/imitator` test commands, a custom Imitator entity and renderer, and the night/clear-weather introduction. The watcher is currently a silent wandering-trader-based humanoid named Steve; it does not yet copy the player's exact skin. See `horizon/README.md` for the current feature scope and install steps.
+
+**The original Fabric JAR still does not run in Horizon.** The Horizon port is a separate build.
 
 Sources:
 - [Horizon mod installation documentation](https://github.com/MocLG/horizon-android/blob/main/docs/modding/src/start/installing.md)

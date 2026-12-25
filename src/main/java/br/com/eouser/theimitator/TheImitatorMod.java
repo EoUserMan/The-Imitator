@@ -148,8 +148,12 @@ public final class TheImitatorMod implements ModInitializer {
         Zombie imitator = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
         if (imitator == null) return false;
 
-        imitator.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
-                yawToward(spawnPos.getX() + 0.5, spawnPos.getZ() + 0.5, player.getX(), player.getZ()), 0.0F);
+        imitator.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+        imitator.setYRot(yawToward(
+                spawnPos.getX() + 0.5, spawnPos.getZ() + 0.5,
+                player.getX(), player.getZ()
+        ));
+        imitator.setXRot(0.0F);
         imitator.setNoAi(true);
         imitator.setSilent(true);
         imitator.setPersistenceRequired();

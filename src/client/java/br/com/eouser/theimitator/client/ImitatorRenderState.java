@@ -1,6 +1,7 @@
 package br.com.eouser.theimitator.client;
 
-import net.minecraft.client.renderer.entity.state.ZombieRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerEntityRenderState;
 
-public final class ImitatorRenderState extends ZombieRenderState {
+public final class ImitatorRenderState extends PlayerEntityRenderState {
+    public boolean disguised = true;
 }

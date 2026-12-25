@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.EntityTypes;
 import br.com.eouser.theimitator.entity.ImitatorEntity;
 import br.com.eouser.theimitator.entity.ModEntityTypes;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -151,6 +151,7 @@ public final class TheImitatorMod implements ModInitializer {
         ImitatorEntity imitator = ModEntityTypes.IMITATOR.create(level, EntitySpawnReason.TRIGGERED);
         if (imitator == null) return false;
 
+        imitator.setTargetPlayerId(player.getId());
         imitator.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
         imitator.setYRot(yawToward(
                 spawnPos.getX() + 0.5, spawnPos.getZ() + 0.5,
@@ -296,6 +297,7 @@ public final class TheImitatorMod implements ModInitializer {
         if (encounter.revealed) return;
         encounter.revealed = true;
         encounter.phase = "pursuit";
+        encounter.entity.setRevealed(true);
         encounter.entity.setNoAi(false);
         encounter.entity.setSilent(false);
         encounter.entity.setCustomName(null);

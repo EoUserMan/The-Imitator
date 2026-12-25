@@ -157,6 +157,53 @@ function createEntityState() {
   };
 }
 
+function triggerArrivalAtmosphere(player) {
+  const dimension = player.dimension;
+
+  // The scripted night and clear sky are an Overworld-only scene effect.
+  if (dimension.id !== "minecraft:overworld" && dimension.id !== "overworld") {
+    return;
+  }
+
+  try {
+    world.setTimeOfDay(18000);
+    dimension.setWeather("Clear", 6000);
+  } catch (error) {
+    console.warn("[The Imitator] Could not set night/clear weather: " + error);
+  }
+
+  // Pick a random loaded surface away from the player so the strike is a
+  // distant visual cue, not a direct hit on the player.
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = randomInt(16, 30);
+    const x = Math.floor(player.location.x + Math.cos(angle) * distance);
+    const z = Math.floor(player.location.z + Math.sin(angle) * distance);
+
+    try {
+      if (!dimension.isChunkLoaded({ x, y: Math.floor(player.location.y), z })) {
+        continue;
+      }
+
+      const surface = dimension.getTopmostBlock({ x, z });
+      if (!surface || !surface.isSolid || surface.isLiquid) continue;
+
+      const strikeAt = {
+        x: x + 0.5,
+        y: surface.location.y + 1,
+        z: z + 0.5
+      };
+
+      dimension.spawnEntity("minecraft:lightning_bolt", strikeAt);
+      return;
+    } catch (error) {
+      console.warn("[The Imitator] Random lightning attempt failed: " + error);
+    }
+  }
+
+  console.warn("[The Imitator] No loaded surface found for the arrival lightning.");
+}
+
 let lastSpawnFailureReason = "unknown";
 
 function createSighting(player) {
@@ -180,6 +227,7 @@ function createSighting(player) {
     entity.addTag("eouser_imitator");
     entity.addTag("eouser_watching");
     entityStates.set(entity.id, createEntityState());
+    triggerArrivalAtmosphere(player);
     lastSpawnFailureReason = "none";
 
     // The first appearance is deliberately quiet: no reveal and no chase.

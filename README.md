@@ -46,7 +46,7 @@ Install the matching Fabric Loader and Fabric API for Minecraft 26.3, then put t
 
 A separate Horizon implementation now lives in `horizon/`. It uses the Horizon `.hmod` package format and a pinned Horizon WASM SDK; it does not replace the Java/Fabric build above. GitHub Actions builds it through **Build The Imitator - Horizon WASM** and uploads the `The-Imitator-Horizon-hmod` artifact. Install that `.hmod` in Horizon's `horizon-mods` folder, not the Fabric `mods` folder.
 
-The Horizon port includes the automatic watcher/stalking/chase sequence, the `/imitator` test commands, a custom Imitator entity and renderer, and the night/clear-weather introduction. The watcher is currently a silent wandering-trader-based humanoid named Steve; it does not yet copy the player's exact skin. See `horizon/README.md` for the current feature scope and install steps.
+The Horizon port includes the automatic watcher/stalking/chase sequence, beginning 30 seconds after entering the world, the `/imitator` test commands, a custom Imitator entity and renderer, and the night/clear-weather introduction. The watcher is currently a silent wandering-trader-based humanoid named Steve; copying the active player's exact skin remains blocked by a missing runtime skin-texture API (see Horizon issue #15865). See `horizon/README.md` for the current feature scope and install steps.
 
 **The original Fabric JAR still does not run in Horizon.** The Horizon port is a separate build.
 
